@@ -1,0 +1,12 @@
+{
+  "name": "soc-triage-portal",
+  "version": "1.0.0",
+  "description": "SOC Triage Evaluation Portal with live Gemini plot-reading helper",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}
