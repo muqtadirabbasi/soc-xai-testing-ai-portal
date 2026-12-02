@@ -42,7 +42,6 @@ const BENIGN_CHECK_CERT_ID = 'AAB1302';
 const MAX_BENIGN_CHECK_TRIALS = 2;
 
 const COHORT_MATRIX = {
-  // Cohort 1 (P01-P10): Block Order A -> B | A={S1 (User 191), S3 (User 393)} (5), B={S2 (User 292), S4 (User 494)} (5), User 595 at Slot 3
   'cohort-1': {
     title: 'Testing Cohort Group 1',
     shortCode: 'C1',
@@ -57,7 +56,6 @@ const COHORT_MATRIX = {
       { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'B', isBenignCheck: false }
     ]
   },
-  // Cohort 2 (P11-P20): Block Order A -> B | A={S2 (User 292), S4 (User 494)} (5), B={S1 (User 191), S3 (User 393)} (5), User 595 at Slot 2
   'cohort-2': {
     title: 'Testing Cohort Group 2',
     shortCode: 'C2',
@@ -72,7 +70,6 @@ const COHORT_MATRIX = {
       { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'B', isBenignCheck: false }
     ]
   },
-  // Cohort 3 (P21-P30): Block Order B -> A | B={S1 (User 191), S3 (User 393)} (5), A={S2 (User 292), S4 (User 494)} (5), User 595 at Slot 3
   'cohort-3': {
     title: 'Testing Cohort Group 3',
     shortCode: 'C3',
@@ -87,7 +84,6 @@ const COHORT_MATRIX = {
       { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'A', isBenignCheck: false }
     ]
   },
-  // Cohort 4 (P31-P40): Block Order B -> A | B={S2 (User 292), S4 (User 494)} (5), A={S1 (User 191), S3 (User 393)} (5), User 595 at Slot 2
   'cohort-4': {
     title: 'Testing Cohort Group 4',
     shortCode: 'C4',
@@ -779,9 +775,11 @@ async function queryAiPlotHelper(questionText) {
     const data = await res.json();
     respBox.textContent = data.reply;
   } catch (err) {
-    respBox.innerHTML = effectiveDesign === 'A'
+    const guideHtml = effectiveDesign === 'A'
       ? '<strong>Design A Guide:</strong> Bars show standardized deviation (&sigma;) from the user’s 96-day baseline. <strong>Red (&ge; +2.0&sigma;)</strong> = strong spike; <strong>Orange (0 to +2.0&sigma;)</strong> = mild elevation; <strong>Blue (&le; 0&sigma;)</strong> = normal/below baseline.'
       : '<strong>Design B Guide:</strong> Start at expected baseline <code>E[f(X)]</code> at the bottom and add each feature’s SHAP arrow (&phi;) upward to reach <code>f(x)</code>. <strong>Red (+&phi;)</strong> pushes toward Threat; <strong>Blue (&minus;&phi;)</strong> pushes toward Benign.';
+
+    respBox.innerHTML = `<div style="color:#fca5a5;margin-bottom:6px;"><strong>Live AI Unavailable (${err.message || 'request failed'}):</strong> Check <code>GEMINI_API_KEY</code>, <code>GEMINI_MODEL</code>, and Azure deployment logs.</div>${guideHtml}`;
   }
 }
 
