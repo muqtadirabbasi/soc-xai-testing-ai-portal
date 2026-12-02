@@ -595,11 +595,3 @@
     }
   ]
 }
-```[cite: 1]
-
-### How to Upload to GitHub & Verify on Azure
-1. Open your GitHub repository, navigate into the `data` folder (or click **Add file → Create new file** and type `data/testing_manifest.json`), paste the JSON above, and commit it to your deployed branch[cite: 1].
-2. Make sure the matching PNG files are also uploaded under `data/testing/design_A_zscore/`, `data/testing/design_B_shap/`, `data/confusion_matrices/`, and `data/beeswarms/` so the portal renders every chart without missing images.
-3. Redeploy/sync in **Azure App Service → Deployment Center**, then hard-refresh (`Ctrl + Shift + R` or `Cmd + Shift + R`) your live site to verify the manifest loads cleanly.
-
-<FollowUp label="Want a browser check to verify all 12 cohort PNGs and AI Plot Helper work?" query="Give me a browser console check to verify all 12 cohort trials load their plot images and AI Plot Helper responds on my live Azure site."/>
