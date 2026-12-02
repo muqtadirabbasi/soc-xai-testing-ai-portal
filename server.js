@@ -6,6 +6,7 @@ const PORT = process.env.PORT || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
+// Must be registered before static middleware and route handlers
 app.use(express.json({ limit: '25mb' }));
 app.use(express.static(path.join(__dirname)));
 
@@ -85,6 +86,14 @@ app.get('*', (req, res) => {
     return res.status(404).json({ error: `Not found: ${req.path}` });
   }
   return res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.use((err, req, res, next) => {
+  console.error('Express error:', err.status || 500, err.type || '', err.message);
+  if (err.status === 413 || err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Payload too large for Express body parser.' });
+  }
+  return res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
 });
 
 app.listen(PORT, () => {
