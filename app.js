@@ -5,6 +5,9 @@ const passkeyRegistry = {
   'cohort-4': '43021'
 };
 
+// Keep AI Plot Helper disabled during scored testing trials to avoid confounding Design A vs. Design B
+const AI_HELPER_ENABLED_IN_TESTING = false;
+
 // Live Qualtrics form endpoint (non-preview)
 const SURVEY_URLS = {
   STUDENT: 'https://uwaterloo.ca1.qualtrics.com/jfe/form/SV_es8HRdyIVOMqW6q',
@@ -594,10 +597,17 @@ function bindDynamicEvents() {
         ai_queries_count: 0
       };
 
+      const aiToggleBtn = document.getElementById('btnToggleAiHelper');
+      const aiHelperBox = document.getElementById('aiHelperContainer');
       document.getElementById('refTableContainer').style.display = 'none';
       document.getElementById('btnToggleRefTable').textContent = 'Show Playbook';
-      document.getElementById('aiHelperContainer').style.display = 'none';
-      document.getElementById('btnToggleAiHelper').textContent = 'AI Plot Helper';
+      aiHelperBox.style.display = 'none';
+      if (AI_HELPER_ENABLED_IN_TESTING) {
+        aiToggleBtn.style.display = '';
+        aiToggleBtn.textContent = 'AI Plot Helper';
+      } else {
+        aiToggleBtn.style.display = 'none';
+      }
       document.getElementById('aiHelperResponse').textContent =
         'Click a quick question above or ask how to interpret the visual encoding of this chart.';
 
@@ -739,7 +749,7 @@ async function imgSrcToBase64Payload(imgEl) {
 }
 
 async function queryAiPlotHelper(questionText) {
-  if (!activeTrialContext) return;
+  if (!AI_HELPER_ENABLED_IN_TESTING || !activeTrialContext) return;
   const respBox = document.getElementById('aiHelperResponse');
   const imgEl = document.getElementById('triageTargetImg');
   const { slot, trial } = activeTrialContext;
@@ -866,6 +876,7 @@ document.getElementById('btnModalBeeswarm').addEventListener('click', function (
 });
 
 document.getElementById('btnToggleAiHelper').addEventListener('click', function () {
+  if (!AI_HELPER_ENABLED_IN_TESTING) return;
   markFirstInteraction();
   trialTelemetry.chart_interaction_count += 1;
   const box = document.getElementById('aiHelperContainer');
