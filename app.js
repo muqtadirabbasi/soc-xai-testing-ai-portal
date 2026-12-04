@@ -10,8 +10,8 @@ const AI_HELPER_ENABLED_IN_TESTING = false;
 
 // Live Qualtrics form endpoint (non-preview)
 const SURVEY_URLS = {
-  STUDENT: 'https://uwaterloo.ca1.qualtrics.com/jfe/form/SV_es8HRdyIVOMqW6q',
-  ANALYST: 'https://uwaterloo.ca1.qualtrics.com/jfe/form/SV_es8HRdyIVOMqW6q'
+  STUDENT: 'https://uwaterloo.ca1.qualtrics.com/jfe/form/SV_4YPO3Rt5gWzX5NI',
+  ANALYST: 'https://uwaterloo.ca1.qualtrics.com/jfe/form/SV_4YPO3Rt5gWzX5NI'
 };
 
 const ANONYMIZED_USER_MAP = {
@@ -379,6 +379,7 @@ function syncAssignmentAndSurvey() {
 
   const baseUrl = info.isStudent ? SURVEY_URLS.STUDENT : SURVEY_URLS.ANALYST;
   const urlObj = new URL(baseUrl);
+  urlObj.searchParams.set('Phase', 'TESTING');
   urlObj.searchParams.set('ParticipantID', info.compositeId);
   urlObj.searchParams.set('GlobalParticipantNumber', String(info.globalId));
   urlObj.searchParams.set('WithinCohortSlot', String(info.withinCohortSlot));
@@ -403,8 +404,8 @@ function syncAssignmentAndSurvey() {
     btnEl.className = 'survey-btn';
     btnEl.href = urlObj.toString();
     labelEl.textContent = info.isStudent
-      ? 'All 12 Alerts Complete — Open Student / Staff Exit Survey'
-      : 'All 12 Alerts Complete — Open Professional SOC Analyst Survey';
+      ? `All ${totalRequired} Alerts Complete — Open Student / Staff Exit Survey`
+      : `All ${totalRequired} Alerts Complete — Open Professional SOC Analyst Survey`;
   } else {
     btnEl.className = 'survey-btn disabled-survey';
     btnEl.href = '#';
