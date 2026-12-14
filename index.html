@@ -3,89 +3,118 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SOC Alert Triage Study</title>
+  <title>SOC Alert Triage Study — Evaluation Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    body.dark-theme {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #f8fafc;
-      color: #0f172a;
+      background: var(--bg);
+      color: var(--text);
       font-size: 16px;
       line-height: 1.5;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Simple Top Progress Bar */
+    /* Top Navigation Bar */
     .navbar {
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
-      padding: 14px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
     }
-    .nav-title { font-weight: 800; font-size: 1.05rem; color: #0f172a; }
-    .nav-right { display: flex; align-items: center; gap: 12px; font-size: 0.88rem; color: #475569; }
+    .nav-title { font-weight: 800; font-size: 1.08rem; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .nav-badge {
-      background: #eef2ff;
-      color: #4338ca;
+      background: rgba(79, 70, 229, 0.14);
+      color: #4f46e5;
+      border: 1px solid rgba(79, 70, 229, 0.35);
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
     }
+    body.dark-theme .nav-badge { color: #a5b4fc; }
+
     .btn-small {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      color: #334155;
-      padding: 6px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 13px;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-small:hover { background: #e2e8f0; }
+    .btn-small:hover { border-color: #6366f1; }
 
-    /* Centered Single-Focus Container */
-    .screen { display: none; max-width: 680px; margin: 40px auto; padding: 0 16px; }
+    /* Single-Focus Screens */
+    .main-grow { flex: 1; }
+    .screen { display: none; max-width: 700px; margin: 36px auto; padding: 0 16px; }
     .screen.active { display: block; }
-    .screen-wide { display: none; max-width: 1440px; margin: 16px auto; padding: 0 16px; }
+    .screen-wide { display: none; max-width: 1460px; margin: 18px auto; padding: 0 16px; }
     .screen-wide.active { display: block; }
 
     .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      padding: 30px;
+      box-shadow: var(--card-shadow);
     }
     h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
     h2 { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
-    p.lead { color: #475569; margin-bottom: 24px; font-size: 0.98rem; }
+    p.lead { color: var(--muted); margin-bottom: 22px; font-size: 0.96rem; }
 
     .field { margin-bottom: 18px; }
-    .field label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; color: #1e293b; }
+    .field label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; }
     select, input[type="password"] {
       width: 100%;
       padding: 12px 14px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 1rem;
-      background: #ffffff;
-      color: #0f172a;
+      font-size: 0.98rem;
+      background: var(--surface);
+      color: var(--text);
     }
-    select:focus, input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+    select:focus, input:focus { outline: none; border-color: #6366f1; }
 
     .btn-main {
       width: 100%;
       padding: 14px 20px;
-      background: #4f46e5;
+      background: var(--primary);
       color: #ffffff;
       border: none;
       border-radius: 10px;
@@ -97,38 +126,39 @@
       justify-content: center;
       text-decoration: none;
     }
-    .btn-main:hover:not(:disabled) { background: #4338ca; }
-    .btn-main:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-main:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-green { background: #059669; }
     .btn-green:hover { background: #047857; }
 
     .error-msg {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #dc2626;
       padding: 10px 14px;
       border-radius: 8px;
       font-size: 0.88rem;
       margin-bottom: 14px;
       display: none;
     }
+    body.dark-theme .error-msg { color: #fca5a5; }
 
     /* Alert Workspace: Clean 2-Column Split */
     .workspace {
       display: grid;
-      grid-template-columns: 1.45fr 1fr;
+      grid-template-columns: 1.48fr 1fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 1024px) {
+    @media (max-width: 1060px) {
       .workspace { grid-template-columns: 1fr; }
     }
 
     .chart-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
+      box-shadow: var(--card-shadow);
       position: sticky;
       top: 72px;
     }
@@ -146,26 +176,61 @@
       font-size: 0.82rem;
       font-weight: 700;
     }
-    .design-tag.a { background: #e0f2fe; color: #0369a1; }
-    .design-tag.b { background: #ffe4e6; color: #be123c; }
+    .design-tag.a { background: rgba(14, 165, 233, 0.16); color: #0284c7; }
+    .design-tag.b { background: rgba(244, 63, 94, 0.16); color: #e11d48; }
+    body.dark-theme .design-tag.a { color: #38bdf8; }
+    body.dark-theme .design-tag.b { color: #fda4af; }
 
-    .hint-box {
-      background: #f8fafc;
-      border-left: 4px solid #0284c7;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      color: #334155;
+    /* Reference Toolbar (Playbook, Confusion Matrix, SHAP Beeswarm, Zoom) */
+    .ref-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 10px;
     }
+    .ref-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ref-btn:hover { border-color: #6366f1; }
+    .ref-btn.pb { border-color: #10b981; color: #059669; }
+    .ref-btn.cm { border-color: #0ea5e9; color: #0284c7; }
+    .ref-btn.bs { border-color: #f43f5e; color: #e11d48; }
+    body.dark-theme .ref-btn.pb { color: #6ee7b7; }
+    body.dark-theme .ref-btn.cm { color: #7dd3fc; }
+    body.dark-theme .ref-btn.bs { color: #fda4af; }
+
+    /* Color-Coded Plain-English Reading Guide */
+    .hint-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid #0284c7;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
     .hint-box.b { border-left-color: #e11d48; }
+    .c-red { color: #dc2626; font-weight: 700; }
+    .c-orange { color: #d97706; font-weight: 700; }
+    .c-blue { color: #2563eb; font-weight: 700; }
+    body.dark-theme .c-red { color: #f87171; }
+    body.dark-theme .c-orange { color: #fbbf24; }
+    body.dark-theme .c-blue { color: #60a5fa; }
 
     .chart-frame {
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 10px;
       background: #ffffff;
       overflow: auto;
-      max-height: 74vh;
+      max-height: 70vh;
       text-align: center;
     }
     .chart-frame img { width: 100%; height: auto; display: block; cursor: zoom-in; }
@@ -173,43 +238,46 @@
 
     /* Right Question Column */
     .questions-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px 22px;
+      box-shadow: var(--card-shadow);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
 
     .score-summary {
-      display: flex;
-      justify-content: space-between;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.85rem;
+      padding: 10px 12px;
+      font-size: 0.84rem;
     }
-    .score-summary span { display: block; color: #64748b; font-size: 0.75rem; }
+    .score-summary span { display: block; color: var(--muted); font-size: 0.74rem; }
 
-    .q-group { padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; }
+    .q-group { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .q-group:last-of-type { border-bottom: none; padding-bottom: 0; }
-    .q-label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 8px; color: #0f172a; }
+    .q-label { display: block; font-weight: 700; font-size: 0.94rem; margin-bottom: 6px; }
+    .q-helper { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; line-height: 1.4; }
 
     .action-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .choice-btn {
       padding: 13px 12px;
-      border: 2px solid #cbd5e1;
+      border: 2px solid var(--border);
       border-radius: 10px;
-      background: #ffffff;
+      background: var(--surface);
       font-weight: 700;
       font-size: 0.92rem;
       cursor: pointer;
-      color: #1e293b;
+      color: var(--text);
       transition: all 0.12s ease;
     }
-    .choice-btn:hover { border-color: #94a3b8; }
+    .choice-btn:hover { border-color: #6366f1; }
     .choice-btn.threat.active { background: #dc2626; border-color: #dc2626; color: #ffffff; }
     .choice-btn.benign.active { background: #059669; border-color: #059669; color: #ffffff; }
 
@@ -217,279 +285,390 @@
       margin-top: 6px;
       background: none;
       border: none;
-      color: #64748b;
+      color: var(--muted);
       font-size: 0.8rem;
       text-decoration: underline;
       cursor: pointer;
     }
-    .skip-link.active { color: #0f172a; font-weight: 700; }
+    .skip-link.active { color: var(--text); font-weight: 700; }
 
     .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill-btn {
       padding: 7px 12px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      background: #ffffff;
+      background: var(--surface);
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      color: #334155;
+      color: var(--text);
     }
     .pill-btn.active { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
 
-    .check-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 0.82rem; color: #334155; }
+    .check-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 0.82rem; }
     .check-list label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-
-    /* Simple Playbook Accordion */
-    details.playbook-toggle {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.84rem;
-      margin-top: 10px;
-    }
-    details.playbook-toggle summary { font-weight: 700; cursor: pointer; color: #4338ca; }
-    details.playbook-toggle ul { margin-top: 8px; padding-left: 18px; color: #334155; display: flex; flex-direction: column; gap: 4px; }
 
     /* NASA-TLX Sliders */
     .slider-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 16px;
       margin-bottom: 12px;
     }
     .slider-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.92rem; }
-    .slider-sub { font-size: 0.8rem; color: #64748b; margin-bottom: 8px; }
-    .slider-bar { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: #64748b; }
+    .slider-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+    .slider-bar { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--muted); }
     .slider-bar input { flex: 1; accent-color: #4f46e5; }
+
+    /* Reference Drawer Modal (Playbook, Confusion Matrix, SHAP Beeswarm, Lightbox) */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .pb-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+    }
+    .pb-item strong.title { display: block; font-size: 0.94rem; margin-bottom: 4px; }
+    .pb-item .clues { margin-top: 5px; font-size: 0.8rem; color: var(--muted); }
+
+    /* Research Investigation & Contact Desk Footer */
+    .contact-footer {
+      max-width: 1460px;
+      width: calc(100% - 32px);
+      margin: 28px auto 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 24px;
+      font-size: 0.88rem;
+    }
+    .contact-footer h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .contact-footer a { color: #4f46e5; text-decoration: none; font-weight: 600; }
+    body.dark-theme .contact-footer a { color: #38bdf8; }
   </style>
 </head>
 <body>
 
-  <!-- CLEAN TOP BAR -->
+  <!-- TOP NAVIGATION BAR -->
   <div class="navbar">
     <div class="nav-title">SOC Alert Triage Study</div>
     <div class="nav-right">
       <span id="navProgress" class="nav-badge">Step 1: Sign In</span>
-      <button type="button" id="btnExportSession" class="btn-small" style="display:none;">Download Backup CSV</button>
-    </div>
-  </div>
-
-  <!-- SCREEN 1: SIMPLE LOGIN -->
-  <div id="screenLogin" class="screen active">
-    <div class="card">
-      <h1>Welcome to the Alert Triage Study</h1>
-      <p class="lead">Select your Participant ID and enter the 5-digit passkey provided by the researcher to begin.</p>
-
-      <div id="loginError" class="error-msg"></div>
-
-      <div class="field">
-        <label for="participantIdSelect">1. Your Participant ID</label>
-        <select id="participantIdSelect">
-          <option value="" disabled selected>-- Select your ID (P01 – P40) --</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="passkeyField">2. 5-Digit Passkey</label>
-        <input type="password" id="passkeyField" maxlength="5" placeholder="Enter 5-digit passkey">
-      </div>
-
-      <button type="button" id="btnStartSession" class="btn-main">Start Session →</button>
-    </div>
-  </div>
-
-  <!-- SCREEN 2: SINGLE ALERT REVIEW (1 AT A TIME) -->
-  <div id="screenAlert" class="screen-wide">
-    <div class="workspace">
-      <!-- LEFT: CHART -->
-      <div class="chart-card">
-        <div class="chart-top">
-          <div>
-            <strong id="alertHeading" style="font-size:1.05rem;">Alert 1 of 12</strong>
-            <span id="alertSubHeading" style="color:#64748b;font-size:0.88rem;margin-left:8px;">User 191</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span id="designBadge" class="design-tag a">Design A (Z-Score)</span>
-            <button type="button" id="btnZoomToggle" class="btn-small">Zoom In</button>
-          </div>
-        </div>
-
-        <div id="guideHint" class="hint-box"></div>
-
-        <div class="chart-frame" id="chartFrame">
-          <img id="alertImg" src="" alt="Behavioral Explanation Chart">
-        </div>
-
-        <details class="playbook-toggle" id="playbookDetails">
-          <summary>Need help? Click to view Scenario Reference Guide</summary>
-          <ul>
-            <li><strong>Scenario 1 (WikiLeaks):</strong> After-hours login + USB drive + upload to <code>wikileaks.org</code>.</li>
-            <li><strong>Scenario 2 (IP Theft):</strong> Job sites / competitor email + spike in thumb drive usage.</li>
-            <li><strong>Scenario 3 (Keylogger):</strong> Keylogger download + USB transfer + unauthorized login + mass email (&ge;5).</li>
-            <li><strong>Scenario 4 (Lateral Snooping):</strong> Unauthorized PC logins + decoy/confidential file access + personal email.</li>
-            <li><strong>Benign Anomaly:</strong> High routine work/email volume with no unauthorized access or data theft.</li>
-          </ul>
-        </details>
-      </div>
-
-      <!-- RIGHT: SIMPLE 6 QUESTIONS -->
-      <div class="questions-card">
-        <div class="score-summary" id="scoreSummary"></div>
-
-        <div class="q-group">
-          <span class="q-label">1. What is your decision for this alert?</span>
-          <div class="action-pair">
-            <button type="button" class="choice-btn threat" data-verdict="THREAT">Confirm Threat</button>
-            <button type="button" class="choice-btn benign" data-verdict="BENIGN">Dismiss Alarm</button>
-          </div>
-          <button type="button" class="skip-link" data-verdict="PREFER_NOT_TO_ANSWER">Prefer not to answer</button>
-        </div>
-
-        <div class="q-group">
-          <label class="q-label" for="primaryCue">2. Which single indicator stood out most?</label>
-          <select id="primaryCue">
-            <option value="">-- Choose strongest indicator --</option>
-            <option value="wikileaks_access">WikiLeaks Access</option>
-            <option value="thumb_removable_drive">Thumb Drive / Removable Media</option>
-            <option value="job_site_competitor">Job Site / Competitor Email</option>
-            <option value="keylogger_download">Keylogger / Spyware Download</option>
-            <option value="mass_email">Mass Email (&ge;5 Recipients)</option>
-            <option value="unauthorized_pc_login">Unauthorized PC Login</option>
-            <option value="file_search_decoy">Decoy / Confidential File Access</option>
-            <option value="home_email">Personal / Home Email</option>
-            <option value="after_hours_departure">After-Hours / Sudden Departure</option>
-            <option value="workload_timing_spike">Routine Workload / Timing Spike</option>
-            <option value="prefer_not_to_answer">Prefer not to answer</option>
-          </select>
-        </div>
-
-        <div class="q-group">
-          <span class="q-label">3. Any other indicators present? (Optional)</span>
-          <div class="check-list">
-            <label><input type="checkbox" name="secondaryCue" value="wikileaks_access"> WikiLeaks Access</label>
-            <label><input type="checkbox" name="secondaryCue" value="thumb_removable_drive"> Thumb Drive</label>
-            <label><input type="checkbox" name="secondaryCue" value="job_site_competitor"> Job Site / Competitor</label>
-            <label><input type="checkbox" name="secondaryCue" value="keylogger_download"> Keylogger</label>
-            <label><input type="checkbox" name="secondaryCue" value="mass_email"> Mass Email (&ge;5)</label>
-            <label><input type="checkbox" name="secondaryCue" value="unauthorized_pc_login"> Unauthorized PC</label>
-            <label><input type="checkbox" name="secondaryCue" value="file_search_decoy"> Decoy / File Access</label>
-            <label><input type="checkbox" name="secondaryCue" value="home_email"> Home Email</label>
-            <label><input type="checkbox" name="secondaryCue" value="after_hours_weekend"> After-Hours / Weekend</label>
-            <label><input type="checkbox" name="secondaryCue" value="workload_timing_spike"> Workload Spike</label>
-          </div>
-        </div>
-
-        <div class="q-group">
-          <label class="q-label" for="scenarioHypothesis">4. Which pattern best describes this alert?</label>
-          <select id="scenarioHypothesis">
-            <option value="">-- Choose pattern --</option>
-            <option value="S1_wikileaks">Scenario 1: WikiLeaks Exfiltration</option>
-            <option value="S2_ip_theft">Scenario 2: Pre-Departure IP Theft</option>
-            <option value="S3_keylogger_sabotage">Scenario 3: Keylogger &amp; Sabotage</option>
-            <option value="S4_lateral_home_email">Scenario 4: Unauthorized Login + Home Email</option>
-            <option value="MIXED_MODE">Mixed Mode: Multiple Attack Scenarios</option>
-            <option value="BENIGN_ANOMALY">Benign Anomaly: Routine Workload Spike</option>
-            <option value="NORMAL_BASELINE">Normal Baseline Activity</option>
-            <option value="prefer_not_to_answer">Prefer not to answer</option>
-          </select>
-        </div>
-
-        <div class="q-group">
-          <span class="q-label">5. How confident are you in your decision?</span>
-          <div class="pill-row" id="confidenceGroup">
-            <button type="button" class="pill-btn" data-val="0">0%</button>
-            <button type="button" class="pill-btn" data-val="25">25%</button>
-            <button type="button" class="pill-btn" data-val="50">50%</button>
-            <button type="button" class="pill-btn" data-val="75">75%</button>
-            <button type="button" class="pill-btn" data-val="100">100%</button>
-            <button type="button" class="pill-btn" data-val="prefer_not_to_answer">Skip</button>
-          </div>
-        </div>
-
-        <div class="q-group">
-          <span class="q-label">6. How helpful was this chart? (1 = Low, 5 = High)</span>
-          <div class="pill-row" id="helpfulnessGroup">
-            <button type="button" class="pill-btn" data-val="1">1</button>
-            <button type="button" class="pill-btn" data-val="2">2</button>
-            <button type="button" class="pill-btn" data-val="3">3</button>
-            <button type="button" class="pill-btn" data-val="4">4</button>
-            <button type="button" class="pill-btn" data-val="5">5</button>
-            <button type="button" class="pill-btn" data-val="prefer_not_to_answer">Skip</button>
-          </div>
-        </div>
-
-        <div id="alertError" class="error-msg">Please answer Questions 1, 2, 4, 5, and 6 before continuing.</div>
-        <button type="button" id="btnSaveNext" class="btn-main">Save &amp; Next Alert →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCREEN 3: POST-BLOCK NASA-TLX WORKLOAD CHECK (IN-FLOW, NO POPUP) -->
-  <div id="screenTlx" class="screen">
-    <div class="card">
-      <span id="tlxBadge" class="design-tag a" style="display:inline-block;margin-bottom:8px;">Design A</span>
-      <h2 id="tlxHeading">Block 1 Workload Check (NASA-TLX)</h2>
-      <p class="lead" id="tlxSub">Move each slider from 0 (Very Low) to 100 (Very High) to rate the block you just finished.</p>
-
-      <div class="slider-card">
-        <div class="slider-top"><span>1. Mental Demand</span><span id="vMental">50</span></div>
-        <div class="slider-sub">How mentally demanding was reviewing the alerts?</div>
-        <div class="slider-bar"><span>Low (0)</span><input type="range" id="sMental" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
-      </div>
-
-      <div class="slider-card">
-        <div class="slider-top"><span>2. Physical Demand</span><span id="vPhysical">20</span></div>
-        <div class="slider-sub">How physically demanding was using the interface?</div>
-        <div class="slider-bar"><span>Low (0)</span><input type="range" id="sPhysical" min="0" max="100" step="5" value="20"><span>High (100)</span></div>
-      </div>
-
-      <div class="slider-card">
-        <div class="slider-top"><span>3. Temporal Demand</span><span id="vTemporal">50</span></div>
-        <div class="slider-sub">How hurried or rushed was the pace?</div>
-        <div class="slider-bar"><span>Low (0)</span><input type="range" id="sTemporal" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
-      </div>
-
-      <div class="slider-card">
-        <div class="slider-top"><span>4. Performance (Failure)</span><span id="vPerf">50</span></div>
-        <div class="slider-sub">How unsuccessful were you in accomplishing the task? (0 = Perfect, 100 = Failure)</div>
-        <div class="slider-bar"><span>Perfect (0)</span><input type="range" id="sPerf" min="0" max="100" step="5" value="50"><span>Failure (100)</span></div>
-      </div>
-
-      <div class="slider-card">
-        <div class="slider-top"><span>5. Effort</span><span id="vEffort">50</span></div>
-        <div class="slider-sub">How hard did you have to work?</div>
-        <div class="slider-bar"><span>Low (0)</span><input type="range" id="sEffort" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
-      </div>
-
-      <div class="slider-card">
-        <div class="slider-top"><span>6. Frustration</span><span id="vFrust">50</span></div>
-        <div class="slider-sub">How insecure, discouraged, irritated, or stressed did you feel?</div>
-        <div class="slider-bar"><span>Low (0)</span><input type="range" id="sFrust" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
-      </div>
-
-      <button type="button" id="btnSaveTlx" class="btn-main">Continue →</button>
-    </div>
-  </div>
-
-  <!-- SCREEN 4: COMPLETE & QUALTRICS EXIT -->
-  <div id="screenDone" class="screen">
-    <div class="card" style="text-align:center;">
-      <div style="font-size:2.5rem;margin-bottom:8px;">✓</div>
-      <h1>All Alerts Completed!</h1>
-      <p class="lead">Thank you. Click the green button below to finish the final 10-question usability survey in Qualtrics.</p>
-
-      <a id="qualtricsBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-main btn-green" style="margin-bottom:14px;">
-        Open Final Qualtrics Survey →
-      </a>
-
-      <button type="button" id="btnDownloadFinalCsv" class="btn-small" style="width:100%;padding:10px;">
-        Download Backup Results (CSV)
+      <button type="button" id="btnToggleTheme" class="btn-small">Dark Mode</button>
+      <button type="button" id="btnExportSession" class="btn-small" style="display:none;">
+        Download CSV (<span id="loggedCount">0</span>)
       </button>
     </div>
   </div>
+
+  <div class="main-grow">
+    <!-- SCREEN 1: SIMPLE LOGIN -->
+    <div id="screenLogin" class="screen active">
+      <div class="card">
+        <h1>Welcome to the Alert Triage Study</h1>
+        <p class="lead">Select your Participant ID and enter the 5-digit passkey provided by the researcher to begin.</p>
+
+        <div id="loginError" class="error-msg"></div>
+
+        <div class="field">
+          <label for="participantIdSelect">1. Your Participant ID</label>
+          <select id="participantIdSelect">
+            <option value="" disabled selected>-- Select your ID (P01 – P40) --</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="passkeyField">2. 5-Digit Passkey</label>
+          <input type="password" id="passkeyField" maxlength="5" placeholder="Enter 5-digit passkey">
+        </div>
+
+        <button type="button" id="btnStartSession" class="btn-main">Start Session →</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: SINGLE ALERT REVIEW (1 AT A TIME) -->
+    <div id="screenAlert" class="screen-wide">
+      <div class="workspace">
+        <!-- LEFT: CHART & REFERENCE BUTTONS -->
+        <div class="chart-card">
+          <div class="chart-top">
+            <div>
+              <strong id="alertHeading" style="font-size:1.05rem;">Alert 1 of 12</strong>
+              <span id="alertSubHeading" style="color:var(--muted);font-size:0.88rem;margin-left:8px;">User 191</span>
+            </div>
+            <span id="designBadge" class="design-tag a">Design A (Z-Score)</span>
+          </div>
+
+          <div class="ref-toolbar">
+            <button type="button" class="ref-btn pb" id="btnOpenPlaybook">Playbook Guide</button>
+            <button type="button" class="ref-btn cm" id="btnOpenCM">Confusion Matrix</button>
+            <button type="button" class="ref-btn bs" id="btnOpenBS">SHAP Beeswarm</button>
+            <button type="button" class="ref-btn" id="btnZoomToggle">Zoom In</button>
+            <button type="button" class="ref-btn" id="btnFullScreenPlot">Full Screen</button>
+          </div>
+
+          <div id="guideHint" class="hint-box"></div>
+
+          <div class="chart-frame" id="chartFrame">
+            <img id="alertImg" src="" alt="Behavioral Explanation Chart">
+          </div>
+        </div>
+
+        <!-- RIGHT: SIMPLE 6 QUESTIONS -->
+        <div class="questions-card">
+          <div class="score-summary" id="scoreSummary"></div>
+
+          <div class="q-group">
+            <span class="q-label">1. What is your decision for this alert?</span>
+            <div class="action-pair">
+              <button type="button" class="choice-btn threat" data-verdict="THREAT">Confirm Threat</button>
+              <button type="button" class="choice-btn benign" data-verdict="BENIGN">Dismiss Alarm</button>
+            </div>
+            <button type="button" class="skip-link" data-verdict="PREFER_NOT_TO_ANSWER">Prefer not to answer</button>
+          </div>
+
+          <div class="q-group">
+            <label class="q-label" for="primaryCue">2. Which single indicator stood out most?</label>
+            <p class="q-helper">
+              Playbook scenarios often list two main clues—pick the <strong>single strongest clue</strong> here (the longest red bar or largest jump from zero), and check any other active clues in Question 3.
+            </p>
+            <select id="primaryCue">
+              <option value="">-- Choose strongest indicator --</option>
+              <option value="wikileaks_access">WikiLeaks Access</option>
+              <option value="thumb_removable_drive">Thumb Drive / Removable Media Usage</option>
+              <option value="job_site_competitor">Job Site Surfing / Competitor Email</option>
+              <option value="keylogger_download">Keylogger / Spyware Download</option>
+              <option value="mass_email">Mass Email Burst (5 or more Recipients)</option>
+              <option value="unauthorized_pc_login">Unauthorized / Non-Primary PC Logon</option>
+              <option value="file_search_decoy">Decoy / Sensitive File Search &amp; Access</option>
+              <option value="home_email">Personal / Home Email Exfiltration</option>
+              <option value="after_hours_departure">After-Hours (Evening / Night / Weekend) / Sudden Departure</option>
+              <option value="workload_timing_spike">Routine Workload / Inter-Activity Timing Spike</option>
+              <option value="prefer_not_to_answer">Prefer not to answer</option>
+            </select>
+          </div>
+
+          <div class="q-group">
+            <span class="q-label">3. Any other active indicators? (Optional)</span>
+            <div class="check-list" id="secondaryCueGroup">
+              <label><input type="checkbox" name="secondaryCue" value="wikileaks_access"> WikiLeaks Access</label>
+              <label><input type="checkbox" name="secondaryCue" value="thumb_removable_drive"> Thumb / Removable Drive</label>
+              <label><input type="checkbox" name="secondaryCue" value="job_site_competitor"> Job Site / Competitor</label>
+              <label><input type="checkbox" name="secondaryCue" value="keylogger_download"> Keylogger Download</label>
+              <label><input type="checkbox" name="secondaryCue" value="mass_email"> Mass Email (5+ recip.)</label>
+              <label><input type="checkbox" name="secondaryCue" value="unauthorized_pc_login"> Unauthorized PC Login</label>
+              <label><input type="checkbox" name="secondaryCue" value="file_search_decoy"> Decoy / File Access</label>
+              <label><input type="checkbox" name="secondaryCue" value="home_email"> Home Email</label>
+              <label><input type="checkbox" name="secondaryCue" value="after_hours_weekend"> After-Hours / Weekend</label>
+              <label><input type="checkbox" name="secondaryCue" value="sudden_departure"> Sudden Departure</label>
+              <label><input type="checkbox" name="secondaryCue" value="workload_timing_spike"> Workload / Timing</label>
+              <label><input type="checkbox" name="secondaryCue" value="prefer_not_to_answer"> Prefer not to answer</label>
+            </div>
+          </div>
+
+          <div class="q-group">
+            <label class="q-label" for="scenarioHypothesis">4. Which pattern best describes this alert?</label>
+            <select id="scenarioHypothesis">
+              <option value="">-- Choose pattern --</option>
+              <option value="S1_wikileaks">Scenario 1: WikiLeaks Exfiltration</option>
+              <option value="S2_ip_theft">Scenario 2: Pre-Departure IP Theft (Job Sites + USB)</option>
+              <option value="S3_keylogger_sabotage">Scenario 3: Keylogger &amp; Mass Email Sabotage</option>
+              <option value="S4_lateral_home_email">Scenario 4: Unauthorized PC Login + Home Email</option>
+              <option value="MIXED_MODE">Mixed Mode: Multiple Attack Scenarios</option>
+              <option value="BENIGN_ANOMALY">Benign Anomaly: Routine Workload Spike</option>
+              <option value="NORMAL_BASELINE">Normal Baseline Activity</option>
+              <option value="prefer_not_to_answer">Prefer not to answer</option>
+            </select>
+          </div>
+
+          <div class="q-group">
+            <span class="q-label">5. How confident are you in your decision?</span>
+            <div class="pill-row" id="confidenceGroup">
+              <button type="button" class="pill-btn" data-val="0">0%</button>
+              <button type="button" class="pill-btn" data-val="25">25%</button>
+              <button type="button" class="pill-btn" data-val="50">50%</button>
+              <button type="button" class="pill-btn" data-val="75">75%</button>
+              <button type="button" class="pill-btn" data-val="100">100%</button>
+              <button type="button" class="pill-btn" data-val="prefer_not_to_answer">Prefer not to answer</button>
+            </div>
+          </div>
+
+          <div class="q-group">
+            <span class="q-label">6. How helpful was this chart? (1 = Low, 5 = High)</span>
+            <div class="pill-row" id="helpfulnessGroup">
+              <button type="button" class="pill-btn" data-val="1">1</button>
+              <button type="button" class="pill-btn" data-val="2">2</button>
+              <button type="button" class="pill-btn" data-val="3">3</button>
+              <button type="button" class="pill-btn" data-val="4">4</button>
+              <button type="button" class="pill-btn" data-val="5">5</button>
+              <button type="button" class="pill-btn" data-val="prefer_not_to_answer">Prefer not to answer</button>
+            </div>
+          </div>
+
+          <div id="alertError" class="error-msg">Please answer Questions 1, 2, 4, 5, and 6 before continuing.</div>
+          <button type="button" id="btnSaveNext" class="btn-main">Save &amp; Next Alert →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: POST-BLOCK NASA-TLX WORKLOAD CHECK -->
+    <div id="screenTlx" class="screen">
+      <div class="card">
+        <span id="tlxBadge" class="design-tag a" style="display:inline-block;margin-bottom:8px;">Design A</span>
+        <h2 id="tlxHeading">Block 1 Workload Check (NASA-TLX)</h2>
+        <p class="lead">Move each slider from 0 (Very Low) to 100 (Very High) to rate the block you just finished.</p>
+
+        <div class="slider-card">
+          <div class="slider-top"><span>1. Mental Demand</span><span id="vMental">50</span></div>
+          <div class="slider-sub">How mentally demanding was reviewing the alerts?</div>
+          <div class="slider-bar"><span>Low (0)</span><input type="range" id="sMental" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-top"><span>2. Physical Demand</span><span id="vPhysical">20</span></div>
+          <div class="slider-sub">How physically demanding was using the interface?</div>
+          <div class="slider-bar"><span>Low (0)</span><input type="range" id="sPhysical" min="0" max="100" step="5" value="20"><span>High (100)</span></div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-top"><span>3. Temporal Demand</span><span id="vTemporal">50</span></div>
+          <div class="slider-sub">How hurried or rushed was the pace?</div>
+          <div class="slider-bar"><span>Low (0)</span><input type="range" id="sTemporal" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-top"><span>4. Performance (Failure)</span><span id="vPerf">50</span></div>
+          <div class="slider-sub">How unsuccessful were you in accomplishing the task? (0 = Perfect, 100 = Failure)</div>
+          <div class="slider-bar"><span>Perfect (0)</span><input type="range" id="sPerf" min="0" max="100" step="5" value="50"><span>Failure (100)</span></div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-top"><span>5. Effort</span><span id="vEffort">50</span></div>
+          <div class="slider-sub">How hard did you have to work?</div>
+          <div class="slider-bar"><span>Low (0)</span><input type="range" id="sEffort" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-top"><span>6. Frustration</span><span id="vFrust">50</span></div>
+          <div class="slider-sub">How insecure, discouraged, irritated, or stressed did you feel?</div>
+          <div class="slider-bar"><span>Low (0)</span><input type="range" id="sFrust" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
+        </div>
+
+        <button type="button" id="btnSaveTlx" class="btn-main">Continue →</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: COMPLETE & QUALTRICS EXIT -->
+    <div id="screenDone" class="screen">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:8px;">✓</div>
+        <h1>All Alerts Completed!</h1>
+        <p class="lead">Thank you. Click the green button below to finish the final 10-question usability survey in Qualtrics.</p>
+
+        <a id="qualtricsBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-main btn-green" style="margin-bottom:14px;">
+          Open Final Qualtrics Survey →
+        </a>
+
+        <button type="button" id="btnDownloadFinalCsv" class="btn-small" style="width:100%;padding:10px;">
+          Download Backup Results (CSV)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ON-DEMAND REFERENCE OVERLAY (PLAYBOOK / CONFUSION MATRIX / SHAP BEESWARM / FULL PLOT) -->
+  <div id="refOverlay" class="overlay-backdrop">
+    <div class="overlay-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 id="refOverlayTitle">Reference Guide</h2>
+        <button type="button" id="btnCloseOverlay" class="btn-small">Close &times;</button>
+      </div>
+
+      <div id="playbookContent">
+        <div class="pb-item">
+          <strong class="title">Scenario 1: WikiLeaks Exfiltration (Threat)</strong>
+          User suddenly logs in after hours, uses a removable thumb drive, and uploads sensitive files to <code>wikileaks.org</code> before leaving the company.
+          <div class="clues"><strong>Primary Clues:</strong> WikiLeaks Access, Thumb Drive Usage &bull; <strong>Secondary Clues:</strong> After-Hours / Weekend, Sudden Departure</div>
+        </div>
+        <div class="pb-item">
+          <strong class="title">Scenario 2: Pre-Departure IP Theft (Threat)</strong>
+          User browses external job websites or emails competitors, then uses a thumb drive far more than usual to copy proprietary files before quitting.
+          <div class="clues"><strong>Primary Clues:</strong> Sharp spike in Thumb Drive Usage, Job Site / Competitor Email &bull; <strong>Secondary Clues:</strong> Sudden Departure</div>
+        </div>
+        <div class="pb-item">
+          <strong class="title">Scenario 3: Keylogger &amp; Sabotage (Threat)</strong>
+          System admin downloads a keylogger, transfers it via thumb drive to a supervisor's computer, logs in using stolen credentials, and sends a panic-inducing mass email.
+          <div class="clues"><strong>Primary Clues:</strong> Keylogger Download, Mass Email (5 or more recipients) &bull; <strong>Secondary Clues:</strong> Thumb Drive, Unauthorized PC Login</div>
+        </div>
+        <div class="pb-item">
+          <strong class="title">Scenario 4: Lateral Snooping &amp; Home Email (Threat)</strong>
+          User repeatedly logs into another employee's computer, searches for confidential files, and emails them to a personal address (Gmail, Yahoo, Hotmail).
+          <div class="clues"><strong>Primary Clues:</strong> Unauthorized PC Login, Personal / Home Email &bull; <strong>Secondary Clues:</strong> Decoy / Confidential File Search</div>
+        </div>
+        <div class="pb-item">
+          <strong class="title">Mixed Mode: Multi-Vector Attack (Threat)</strong>
+          User exhibits threat indicators from two or more scenarios at the same time.
+          <div class="clues"><strong>Primary Clues:</strong> Two or more threat indicators active together</div>
+        </div>
+        <div class="pb-item">
+          <strong class="title">Benign Anomaly: Non-Malicious Spike (Dismiss Alarm)</strong>
+          Legitimate employee triggers an alert due to a heavy workday, deadline rush, or routine authorized USB use—with no data theft or unauthorized login.
+          <div class="clues"><strong>Primary Clues:</strong> Routine Workload / Timing Spike &bull; <strong>Secondary Clues:</strong> Normal weekend or authorized thumb drive use</div>
+        </div>
+      </div>
+
+      <div id="imageOverlayContent" style="display:none;text-align:center;">
+        <img id="overlayImg" src="" alt="Reference Plot" style="max-width:100%;max-height:74vh;border-radius:8px;background:#fff;">
+        <p id="overlayMissingMsg" style="color:#ef4444;display:none;margin-top:12px;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESEARCH TEAM CONTACT DESK -->
+  <footer class="contact-footer">
+    <h3>Research Investigation &amp; Contact Desk</h3>
+    <div class="team-grid">
+      <div>
+        <p style="font-weight:700;">Abdul Muqtadir Abbasi</p>
+        <p style="color:var(--muted);font-size:0.84rem;">Principal Investigator &bull; PhD Candidate, Systems Design Engineering, University of Waterloo</p>
+        <a href="mailto:amabbasi@uwaterloo.ca">amabbasi@uwaterloo.ca</a>
+      </div>
+      <div>
+        <p style="font-weight:700;">Fariha Muqtadir</p>
+        <p style="color:var(--muted);font-size:0.84rem;">Co-Investigator &bull; PhD Candidate, Systems Design Engineering, University of Waterloo</p>
+        <a href="mailto:fmuqtadi@uwaterloo.ca">fmuqtadi@uwaterloo.ca</a>
+      </div>
+    </div>
+  </footer>
 
   <script>
     const PASSKEYS = {
@@ -563,18 +742,39 @@
     let participantInfo = null;
     let queue = [];
     let currentIndex = 0;
+    let pendingTlx = null;
 
     let selectedVerdict = '';
     let selectedConf = '';
     let selectedHelp = '';
-    let loadTimestamp = 0;
-    let firstClickTimestamp = null;
-    let verdictEdits = 0;
-    let playbookOpens = 0;
-    let pendingTlx = null;
+
+    // All 39 Telemetry Trackers
+    let telemetry = {
+      case_load_ts: 0,
+      first_interaction_ts: null,
+      verdict_changes: 0,
+      max_scroll_depth_pct: 100,
+      chart_interaction_count: 0,
+      chart_dwell_ms: 0,
+      chart_hover_enter_ts: null,
+      playbook_opened_count: 0,
+      confusion_matrix_opened_count: 0,
+      beeswarm_opened_count: 0
+    };
 
     const savedRows = [];
     const tlxByBlock = {};
+
+    // Theme Toggle (Light / Dark)
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark-theme', Boolean(isDark));
+      document.getElementById('btnToggleTheme').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      try { localStorage.setItem('soc_portal_theme', isDark ? 'dark' : 'light'); } catch {}
+    }
+
+    document.getElementById('btnToggleTheme').addEventListener('click', () => {
+      applyTheme(!document.body.classList.contains('dark-theme'));
+    });
 
     function showOnly(screenId) {
       ['screenLogin', 'screenAlert', 'screenTlx', 'screenDone'].forEach(id => {
@@ -612,12 +812,22 @@
         const p = getParticipant(i);
         const opt = document.createElement('option');
         opt.value = String(i);
-        opt.textContent = `${p.paddedId} (${p.roleLabel})`;
+        opt.textContent = `${p.paddedId} — ${p.roleLabel}`;
         sel.appendChild(opt);
       }
     }
 
     function basename(p) { return String(p || '').split(/[\\/]/).pop(); }
+
+    function resolveShapVal(trial, keys) {
+      for (const k of keys) {
+        if (trial && trial[k] !== undefined && trial[k] !== null && trial[k] !== '') {
+          const num = Number(trial[k]);
+          return Number.isFinite(num) ? num : String(trial[k]);
+        }
+      }
+      return 'missing_in_manifest';
+    }
 
     async function loadManifest() {
       try {
@@ -660,7 +870,6 @@
         });
       });
 
-      // Mark final trial of Block 1 and final trial of Block 2 for NASA-TLX triggers
       [1, 2].forEach(bNum => {
         const indices = list.map((item, idx) => (item.blockNum === bNum ? idx : -1)).filter(i => i !== -1);
         if (indices.length > 0) list[indices[indices.length - 1]].isLastInBlock = true;
@@ -669,7 +878,7 @@
       return list;
     }
 
-    // Step 1: Login & Start
+    // Login Handler
     document.getElementById('btnStartSession').addEventListener('click', () => {
       const p = getParticipant(document.getElementById('participantIdSelect').value);
       const key = document.getElementById('passkeyField').value.trim();
@@ -694,7 +903,47 @@
       renderCurrentAlert();
     });
 
-    // Step 2: Render Single Alert
+    function markFirstInteraction() {
+      if (telemetry.first_interaction_ts === null && telemetry.case_load_ts > 0) {
+        telemetry.first_interaction_ts = performance.now();
+      }
+    }
+
+    function updateScrollDepth() {
+      const frame = document.getElementById('chartFrame');
+      const scrollable = frame.scrollHeight - frame.clientHeight;
+      let pct = 100;
+      if (scrollable > 4) {
+        pct = Math.min(100, Math.max(0, ((frame.scrollTop + frame.clientHeight) / frame.scrollHeight) * 100));
+      }
+      if (pct > telemetry.max_scroll_depth_pct) {
+        telemetry.max_scroll_depth_pct = Number(pct.toFixed(1));
+      }
+    }
+
+    function flushDwell() {
+      if (telemetry.chart_hover_enter_ts !== null) {
+        telemetry.chart_dwell_ms += (performance.now() - telemetry.chart_hover_enter_ts);
+        telemetry.chart_hover_enter_ts = null;
+      }
+    }
+
+    // Prevent double-selecting Primary Clue inside Question 3
+    function syncSecondaryExclusions() {
+      const prim = document.getElementById('primaryCue').value;
+      document.querySelectorAll('input[name="secondaryCue"]').forEach(cb => {
+        const match = prim && prim !== 'prefer_not_to_answer' && cb.value === prim;
+        cb.disabled = match;
+        if (match) cb.checked = false;
+        cb.parentElement.style.opacity = match ? '0.45' : '1';
+      });
+    }
+    document.getElementById('primaryCue').addEventListener('change', () => {
+      markFirstInteraction();
+      syncSecondaryExclusions();
+    });
+
+    // Render Single Alert
     function renderCurrentAlert() {
       const item = queue[currentIndex];
       const { slot, trial, effDesign } = item;
@@ -702,6 +951,7 @@
       const anonId = ANON_USERS[slot.cert_id.toUpperCase()] || slot.cert_id;
       const score = Number(trial.anomaly_score);
       const cutoff = Number(trial.threshold);
+      const flagged = score >= cutoff;
 
       document.getElementById('navProgress').textContent = `${participantInfo.paddedId} • Alert ${currentIndex + 1} of ${queue.length}`;
       document.getElementById('alertHeading').textContent = `Alert ${currentIndex + 1} of ${queue.length}`;
@@ -709,18 +959,19 @@
 
       const badge = document.getElementById('designBadge');
       badge.className = `design-tag ${isA ? 'a' : 'b'}`;
-      badge.textContent = isA ? 'Design A (Z-Score)' : 'Design B (SHAP)';
+      badge.textContent = isA ? 'Design A — Baseline Comparison' : 'Design B — Feature Impact';
 
+      // Plain-English, color-coded instructions (no math symbols or abbreviations)
       const hint = document.getElementById('guideHint');
       hint.className = `hint-box ${isA ? '' : 'b'}`;
       hint.innerHTML = isA
-        ? '<strong>How to read:</strong> Red bars (&ge;2&sigma;) show unusually high spikes above normal behavior; Blue bars are normal.'
-        : '<strong>How to read:</strong> Red bars push toward <em>Threat</em>; Blue bars push toward <em>Benign</em>.';
+        ? '<strong>How to read this chart:</strong> <span class="c-red">Red bars</span> show unusually strong spikes far above this employee\'s normal daily routine; <span class="c-orange">Orange bars</span> show mild increases; <span class="c-blue">Blue bars</span> are normal or below average.'
+        : '<strong>How to read this chart:</strong> Start from the bottom and follow the arrows upward. <span class="c-red">Red bars</span> push the alert toward <em>Threat</em>; <span class="c-blue">Blue bars</span> push the alert toward <em>Normal / Benign</em>.';
 
       document.getElementById('scoreSummary').innerHTML = `
-        <div><span>Anomaly Score</span><strong>${score.toFixed(5)}</strong></div>
-        <div><span>Baseline Cutoff</span><strong>${cutoff.toFixed(5)}</strong></div>
-        <div><span>Status</span><strong style="color:${score >= cutoff ? '#d97706' : '#059669'};">${score >= cutoff ? 'Flagged' : 'Normal'}</strong></div>
+        <div><span>Alert Score</span><strong>${score.toFixed(5)}</strong></div>
+        <div><span>Normal Cutoff</span><strong>${cutoff.toFixed(5)}</strong></div>
+        <div><span>Status</span><strong style="color:${flagged ? '#d97706' : '#059669'};">${flagged ? 'Above Cutoff' : 'Within Normal'}</strong></div>
       `;
 
       const frame = document.getElementById('chartFrame');
@@ -729,39 +980,134 @@
       const img = document.getElementById('alertImg');
       img.src = isA ? trial.imgA : trial.imgB;
 
-      // Reset inputs
+      // Reset inputs & telemetry
       selectedVerdict = '';
       selectedConf = '';
       selectedHelp = '';
       document.querySelectorAll('.choice-btn, .skip-link, .pill-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('primaryCue').value = '';
       document.querySelectorAll('input[name="secondaryCue"]').forEach(c => c.checked = false);
+      syncSecondaryExclusions();
       document.getElementById('scenarioHypothesis').value = '';
-      document.getElementById('playbookDetails').open = false;
       document.getElementById('alertError').style.display = 'none';
 
-      loadTimestamp = performance.now();
-      firstClickTimestamp = null;
-      verdictEdits = 0;
-      playbookOpens = 0;
+      telemetry = {
+        case_load_ts: performance.now(),
+        first_interaction_ts: null,
+        verdict_changes: 0,
+        max_scroll_depth_pct: 100,
+        chart_interaction_count: 0,
+        chart_dwell_ms: 0,
+        chart_hover_enter_ts: null,
+        playbook_opened_count: 0,
+        confusion_matrix_opened_count: 0,
+        beeswarm_opened_count: 0
+      };
 
       showOnly('screenAlert');
     }
 
+    // Chart Interaction Listeners
+    const chartFrame = document.getElementById('chartFrame');
+    chartFrame.addEventListener('scroll', () => { markFirstInteraction(); updateScrollDepth(); });
+    chartFrame.addEventListener('mouseenter', () => { telemetry.chart_hover_enter_ts = performance.now(); });
+    chartFrame.addEventListener('mouseleave', flushDwell);
+    chartFrame.addEventListener('click', () => {
+      markFirstInteraction();
+      telemetry.chart_interaction_count += 1;
+      const isZoomed = chartFrame.classList.toggle('zoomed');
+      document.getElementById('btnZoomToggle').textContent = isZoomed ? 'Reset Zoom' : 'Zoom In';
+      requestAnimationFrame(updateScrollDepth);
+    });
+
+    document.getElementById('btnZoomToggle').addEventListener('click', () => {
+      markFirstInteraction();
+      telemetry.chart_interaction_count += 1;
+      const isZoomed = chartFrame.classList.toggle('zoomed');
+      document.getElementById('btnZoomToggle').textContent = isZoomed ? 'Reset Zoom' : 'Zoom In';
+      requestAnimationFrame(updateScrollDepth);
+    });
+
+    // Reference Overlay Handlers (Playbook, Confusion Matrix, SHAP Beeswarm, Full Screen)
+    function openRefOverlay(mode) {
+      markFirstInteraction();
+      const item = queue[currentIndex];
+      const cert = String(item.slot.cert_id).toUpperCase();
+      const scen = String(item.slot.scenario).toUpperCase();
+      const anonId = ANON_USERS[cert] || cert;
+
+      const pbDiv = document.getElementById('playbookContent');
+      const imgDiv = document.getElementById('imageOverlayContent');
+      const imgEl = document.getElementById('overlayImg');
+      const missEl = document.getElementById('overlayMissingMsg');
+
+      pbDiv.style.display = 'none';
+      imgDiv.style.display = 'none';
+      missEl.style.display = 'none';
+
+      if (mode === 'playbook') {
+        telemetry.playbook_opened_count += 1;
+        document.getElementById('refOverlayTitle').textContent = 'SOC Scenario Playbook Guide';
+        pbDiv.style.display = 'block';
+      } else if (mode === 'fullscreen') {
+        telemetry.chart_interaction_count += 1;
+        document.getElementById('refOverlayTitle').textContent = `User ${anonId} — Full Screen Chart`;
+        imgEl.style.display = 'block';
+        imgEl.src = document.getElementById('alertImg').src;
+        imgDiv.style.display = 'block';
+      } else {
+        telemetry.chart_interaction_count += 1;
+        if (mode === 'cm') telemetry.confusion_matrix_opened_count += 1;
+        else telemetry.beeswarm_opened_count += 1;
+
+        const folder = mode === 'cm' ? 'confusion_matrices' : 'beeswarms';
+        const prefix = mode === 'cm' ? 'confusion_matrix' : 'beeswarm';
+        document.getElementById('refOverlayTitle').textContent =
+          `${mode === 'cm' ? 'Model Confusion Matrix' : 'Global Feature Summary'} — User ${anonId}`;
+
+        imgEl.style.display = 'block';
+        imgEl.onerror = () => {
+          imgEl.style.display = 'none';
+          missEl.style.display = 'block';
+          missEl.textContent = `Reference chart not available for User ${anonId}.`;
+        };
+        imgEl.src = `./data/testing/${folder}/${prefix}_${scen}_${cert}.png`;
+        imgDiv.style.display = 'block';
+      }
+
+      document.getElementById('refOverlay').style.display = 'flex';
+    }
+
+    document.getElementById('btnOpenPlaybook').addEventListener('click', () => openRefOverlay('playbook'));
+    document.getElementById('btnOpenCM').addEventListener('click', () => openRefOverlay('cm'));
+    document.getElementById('btnOpenBS').addEventListener('click', () => openRefOverlay('bs'));
+    document.getElementById('btnFullScreenPlot').addEventListener('click', () => openRefOverlay('fullscreen'));
+    document.getElementById('btnCloseOverlay').addEventListener('click', () => {
+      document.getElementById('refOverlay').style.display = 'none';
+    });
+    document.getElementById('refOverlay').addEventListener('click', e => {
+      if (e.target.id === 'refOverlay') document.getElementById('refOverlay').style.display = 'none';
+    });
+
     // Choice Button Handlers
     document.querySelectorAll('.choice-btn, .skip-link').forEach(btn => {
       btn.addEventListener('click', function () {
-        if (!firstClickTimestamp) firstClickTimestamp = performance.now();
-        if (selectedVerdict && selectedVerdict !== this.dataset.verdict) verdictEdits += 1;
+        markFirstInteraction();
+        if (selectedVerdict && selectedVerdict !== this.dataset.verdict) telemetry.verdict_changes += 1;
         selectedVerdict = this.dataset.verdict;
         document.querySelectorAll('.choice-btn, .skip-link').forEach(b => b.classList.remove('active'));
         this.classList.add('active');
       });
     });
 
+    document.getElementById('scenarioHypothesis').addEventListener('change', () => {
+      markFirstInteraction();
+      telemetry.verdict_changes += 1;
+    });
+
     document.querySelectorAll('#confidenceGroup .pill-btn').forEach(btn => {
       btn.addEventListener('click', function () {
-        if (!firstClickTimestamp) firstClickTimestamp = performance.now();
+        markFirstInteraction();
         selectedConf = this.dataset.val;
         document.querySelectorAll('#confidenceGroup .pill-btn').forEach(b => b.classList.remove('active'));
         this.classList.add('active');
@@ -770,26 +1116,14 @@
 
     document.querySelectorAll('#helpfulnessGroup .pill-btn').forEach(btn => {
       btn.addEventListener('click', function () {
-        if (!firstClickTimestamp) firstClickTimestamp = performance.now();
+        markFirstInteraction();
         selectedHelp = this.dataset.val;
         document.querySelectorAll('#helpfulnessGroup .pill-btn').forEach(b => b.classList.remove('active'));
         this.classList.add('active');
       });
     });
 
-    document.getElementById('playbookDetails').addEventListener('toggle', function () {
-      if (this.open) playbookOpens += 1;
-    });
-
-    function toggleZoom() {
-      const frame = document.getElementById('chartFrame');
-      const isZoomed = frame.classList.toggle('zoomed');
-      document.getElementById('btnZoomToggle').textContent = isZoomed ? 'Reset Zoom' : 'Zoom In';
-    }
-    document.getElementById('btnZoomToggle').addEventListener('click', toggleZoom);
-    document.getElementById('alertImg').addEventListener('click', toggleZoom);
-
-    // Save Current Alert & Advance
+    // Save Alert & Record All 39 Telemetry Fields + NASA-TLX Placeholders
     document.getElementById('btnSaveNext').addEventListener('click', () => {
       const primaryCue = document.getElementById('primaryCue').value;
       const secondaryCues = Array.from(document.querySelectorAll('input[name="secondaryCue"]:checked')).map(c => c.value);
@@ -800,9 +1134,18 @@
         return;
       }
 
+      flushDwell();
+      updateScrollDepth();
+
       const now = performance.now();
-      const totalSec = Number(((now - loadTimestamp) / 1000).toFixed(3));
-      const ttfiSec = firstClickTimestamp ? Number(((firstClickTimestamp - loadTimestamp) / 1000).toFixed(3)) : totalSec;
+      const totalSec = Number(((now - telemetry.case_load_ts) / 1000).toFixed(3));
+      const ttfiSec = telemetry.first_interaction_ts !== null
+        ? Number(((telemetry.first_interaction_ts - telemetry.case_load_ts) / 1000).toFixed(3))
+        : totalSec;
+      const dwellSec = Number((telemetry.chart_dwell_ms / 1000).toFixed(3));
+      const conf5Pt = selectedConf === 'prefer_not_to_answer'
+        ? 'prefer_not_to_answer'
+        : Math.min(5, Math.max(1, Math.floor(Number(selectedConf) / 20) + (Number(selectedConf) === 100 ? 0 : 1)));
 
       const item = queue[currentIndex];
       const { slot, trial, blockNum, effDesign, isLastInBlock } = item;
@@ -822,20 +1165,33 @@
         case_id: trial.trial_id,
         trial_order: currentIndex + 1,
         anon_user_id: anonId,
+        cert_id: anonId,
+        date: 'HIDDEN',
         day_of_week: trial.day_of_week || '',
         ground_truth_scenario: trial.scenario,
         ground_truth_type: trial.alert_type,
         anomaly_score: trial.anomaly_score,
         threshold: trial.threshold,
+        shap_output_fx: resolveShapVal(trial, ['shap_output_value', 'f_x', 'fx', 'shap_fx']),
+        shap_expected_efx: resolveShapVal(trial, ['shap_expected_value', 'base_value', 'expected_value', 'efx']),
         time_to_first_interaction_sec: ttfiSec,
         total_triage_time_sec: totalSec,
         triage_verdict: selectedVerdict,
         scenario_classification: scenHyp,
-        verdict_changes: verdictEdits,
-        playbook_opened_count: playbookOpens,
+        verdict_changes: telemetry.verdict_changes,
+        scroll_depth_pct: telemetry.max_scroll_depth_pct,
+        hover_or_click_count: telemetry.chart_interaction_count,
+        dwell_time_on_chart_sec: dwellSec,
+        playbook_opened_count: telemetry.playbook_opened_count,
+        confusion_matrix_opened_count: telemetry.confusion_matrix_opened_count,
+        beeswarm_opened_count: telemetry.beeswarm_opened_count,
+        ai_helper_opened_count: 0,
+        ai_queries_count: 0,
         primary_indicator: primaryCue,
         secondary_indicators: secondaryCues.join(';'),
+        cited_top_features: [primaryCue, ...secondaryCues].filter(Boolean).join(';'),
         decision_confidence_pct: selectedConf,
+        decision_confidence_5pt: conf5Pt,
         explanation_helpfulness: selectedHelp,
         nasa_tlx_mental: '',
         nasa_tlx_physical: '',
@@ -847,9 +1203,9 @@
         timestamp_iso: new Date().toISOString()
       });
 
+      document.getElementById('loggedCount').textContent = savedRows.length;
       currentIndex += 1;
 
-      // Show NASA-TLX screen right after Block 1 or Block 2 (never after User 595)
       if (isLastInBlock && (blockNum === 1 || blockNum === 2)) {
         openTlxScreen(blockNum, effDesign);
       } else if (currentIndex < queue.length) {
@@ -859,7 +1215,7 @@
       }
     });
 
-    // Step 3: Post-Block NASA-TLX Screen
+    // Post-Block NASA-TLX Sliders
     [
       ['sMental', 'vMental'], ['sPhysical', 'vPhysical'], ['sTemporal', 'vTemporal'],
       ['sPerf', 'vPerf'], ['sEffort', 'vEffort'], ['sFrust', 'vFrust']
@@ -876,7 +1232,7 @@
       document.getElementById('tlxHeading').textContent = `Block ${blockNum} Workload Check`;
       const tag = document.getElementById('tlxBadge');
       tag.className = `design-tag ${isA ? 'a' : 'b'}`;
-      tag.textContent = isA ? 'Design A (Z-Score)' : 'Design B (SHAP)';
+      tag.textContent = isA ? 'Design A — Baseline Comparison' : 'Design B — Feature Impact';
 
       [['sMental', 'vMental', 50], ['sPhysical', 'vPhysical', 20], ['sTemporal', 'vTemporal', 50],
        ['sPerf', 'vPerf', 50], ['sEffort', 'vEffort', 50], ['sFrust', 'vFrust', 50]].forEach(([s, v, def]) => {
@@ -917,11 +1273,14 @@
       }
     });
 
-    // Step 4: Final Screen & Qualtrics Link
+    // Final Screen & Qualtrics Metadata Handoff
     function openDoneScreen() {
       document.getElementById('navProgress').textContent = `${participantInfo.paddedId} • Complete`;
 
       const primaryRows = savedRows.filter(r => r.is_primary_scenario_trial === 1);
+      const escalatedCount = savedRows.filter(r => r.triage_verdict === 'THREAT').length;
+      const dismissedCount = savedRows.filter(r => r.triage_verdict === 'BENIGN').length;
+      const preferNotCount = savedRows.filter(r => r.triage_verdict === 'PREFER_NOT_TO_ANSWER').length;
       const meanSec = primaryRows.length
         ? (primaryRows.reduce((s, r) => s + r.total_triage_time_sec, 0) / primaryRows.length).toFixed(2)
         : '0.00';
@@ -936,6 +1295,11 @@
       url.searchParams.set('BlockOrder', participantInfo.blockOrder);
       url.searchParams.set('ConditionOrder', participantInfo.orderCode);
       url.searchParams.set('TrialsCompleted', String(savedRows.length));
+      url.searchParams.set('TotalTrialsRequired', String(queue.length));
+      url.searchParams.set('PrimaryTrialsCompleted', String(primaryRows.length));
+      url.searchParams.set('EscalatedCount', String(escalatedCount));
+      url.searchParams.set('DismissedCount', String(dismissedCount));
+      url.searchParams.set('PreferNotCount', String(preferNotCount));
       url.searchParams.set('MeanTriageTimeSec', String(meanSec));
 
       Object.values(tlxByBlock).forEach(item => {
@@ -964,6 +1328,9 @@
     document.getElementById('btnDownloadFinalCsv').addEventListener('click', exportCsv);
 
     document.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('soc_portal_theme') === 'dark') applyTheme(true);
+      } catch {}
       populateIds();
       loadManifest();
     });
