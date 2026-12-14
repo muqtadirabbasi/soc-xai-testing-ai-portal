@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOC Triage Operations - Evaluation Portal</title>
+  <style>
+
+:root{color-scheme:dark;--bg:#101820;--surface:#19242e;--surface2:#22303b;--text:#f0f4f7;--muted:#b2c0cb;--line:#354552;--accent:#8ec8f4;--primary:#b7dcf8;--on-primary:#102c43;--ok:#8cdbb1;--error:#ffb4ad;--shadow:0 12px 40px #0003}
+body.light-theme{color-scheme:light;--bg:#f4f6f8;--surface:#fff;--surface2:#edf2f6;--text:#192833;--muted:#536573;--line:#cdd7df;--accent:#235f8e;--primary:#205b88;--on-primary:#fff;--ok:#18754a;--error:#a32626;--shadow:0 12px 40px #182b4115}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,select,input{font:inherit}button,select,a,input{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}a{color:var(--accent)}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,38px);line-height:1.15;letter-spacing:-.04em;font-weight:700}h2{font-size:19px;line-height:1.3;letter-spacing:-.02em}small,.muted,.subtitle{color:var(--muted)}.wrapper{max-width:940px;margin:auto;padding:28px 24px 48px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:36px}.brand{font-size:13px;font-weight:700;letter-spacing:.05em}.brand span{color:var(--muted);font-weight:400;letter-spacing:0}.actions{display:flex;gap:8px;flex-wrap:wrap}.hero{margin-bottom:24px}.hero .subtitle{margin-top:8px;max-width:640px}.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:24px 0 18px}.stepper div{border-top:3px solid var(--line);padding-top:8px;font-size:13px;color:var(--muted)}.stepper div.current{border-color:var(--accent);color:var(--text);font-weight:700}.stepper div.done{border-color:var(--ok);color:var(--ok)}.panel,.selector-container,.cohort-group-block,.survey-section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:16px}.section-kicker{font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:6px}.section-desc{color:var(--muted);margin:6px 0 18px}.selector-label{display:block;font-weight:600;margin:12px 0 6px}.selector-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cohort-select{flex:1;min-width:200px}.cohort-select,.triage-select,.passkey-input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px 12px;width:100%}.btn-export,.zoom-btn,.passkey-cancel,.dashboard-btn{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 12px;font-weight:600;font-size:13px}.btn-export:hover,.zoom-btn:hover,.passkey-cancel:hover,.dashboard-btn:hover:not(:disabled){border-color:var(--accent)}.unlock-btn,.passkey-submit,.survey-btn,.dashboard-btn.next{background:var(--primary);color:var(--on-primary);border:1px solid transparent;border-radius:7px;padding:11px 17px;font-size:14px;font-weight:700;text-decoration:none}.unlock-btn:hover:not(:disabled),.passkey-submit:hover:not(:disabled),.survey-btn:hover,.dashboard-btn.next:hover:not(:disabled){filter:brightness(.94)}.assignment-strip{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13px}.role-chip{display:inline-block}.instructions-box{font-size:13px;color:var(--muted);margin:12px 0 20px}.instructions-box summary{cursor:pointer;color:var(--text);font-weight:600}.instructions-box p{margin:8px 0}.manifest-status{font-size:13px;margin-top:8px;color:var(--muted)}.cohort-group-block{display:none}.cohort-group-block.visible{display:block}.progress-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.progress-count{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.progress-track{height:7px;background:var(--surface2);border-radius:8px;overflow:hidden;margin:12px 0 20px}.progress-fill{height:100%;background:var(--accent);border-radius:8px}.next-task{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:18px}.next-task h3{font-size:19px}.next-task p{color:var(--muted);font-size:14px;margin-top:4px}.next-task .dashboard-btn{white-space:nowrap}.queue{border-top:1px solid var(--line);padding-top:14px}.queue summary{cursor:pointer;font-weight:600;font-size:14px}.queue-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.queue-row:last-child{border:0}.queue-row .state{color:var(--muted)}.queue-row .state.done{color:var(--ok)}.queue-row .state.current{color:var(--accent);font-weight:700}.queue-row .queue-user{font-weight:600}.tlx-status-strip{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:13px}.tlx-pill.done{color:var(--ok)}.survey-btn{display:inline-block}.disabled-survey{background:var(--surface2);color:var(--muted);border:1px solid var(--line);cursor:not-allowed}.survey-role-title{font-weight:600;margin-bottom:10px}.footer-section{color:var(--muted);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:18px}.footer-section summary{cursor:pointer}.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px;margin-top:12px}.team-grid strong{color:var(--text)}.email-link{color:var(--accent)}.image-modal{display:none;position:fixed;inset:0;background:#09121bd9;z-index:1000;align-items:center;justify-content:center;padding:18px}.modal-content-wrapper,.passkey-modal-content,.tlx-modal-content{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:24px;max-width:95vw;max-height:94vh;overflow:auto;box-shadow:var(--shadow)}.passkey-modal-content{width:400px}.passkey-header{font-size:21px;font-weight:700;margin-bottom:7px}.passkey-desc{font-size:14px;color:var(--muted);margin-bottom:16px}.passkey-input{margin-bottom:15px;letter-spacing:.15em}.passkey-btn-stack{display:flex;gap:8px}.passkey-btn-stack>*{flex:1}.error-shake{border:2px solid var(--error)}.modal-header-bar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.modal-close{font:600 18px/1 system-ui;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}.modal-img{display:block;max-width:89vw;max-height:80vh;object-fit:contain;background:#fff}#matrixModal{z-index:2000}#nasaTlxModal{z-index:1500}.tlx-modal-content{width:620px}.tlx-item{border-top:1px solid var(--line);padding:13px 0}.tlx-item-head{display:flex;justify-content:space-between;gap:8px;font-weight:650}.tlx-item-desc{font-size:13px;color:var(--muted);margin:4px 0 8px}.tlx-val-badge{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}.tlx-slider-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}.tlx-slider-row input{flex:1;min-width:60px;accent-color:var(--accent)}.badge{font-size:12px;color:var(--muted);font-weight:600;border:1px solid var(--line);border-radius:5px;padding:3px 7px;display:inline-block}
+/* One workspace: evidence on the left, decision on the right. */
+#triageModal{padding:0;background:var(--bg)}.triage-modal-box{width:100%;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);grid-template-rows:auto minmax(0,1fr);background:var(--bg);position:relative;overflow:hidden}.workspace-header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--line);padding:12px 20px}.workspace-heading{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.workspace-heading strong{font-size:16px}.workspace-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.workspace-tools .active-ref{border-color:var(--accent);color:var(--accent)}.triage-img-pane{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:12px;padding:16px;min-height:0;min-width:0}.zoom-toolbar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.zoom-btn-group,.ref-btn-group{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.design-guide-bar{font-size:13px;color:var(--muted);line-height:1.45}.design-guide-bar strong{color:var(--text)}.triage-img-viewport{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line);background:#fff;border-radius:8px;position:relative}.triage-img-viewport img{display:block;width:100%;height:100%;object-fit:contain}.triage-img-viewport.zoomed{overflow:auto;align-items:flex-start;justify-content:flex-start}.triage-img-viewport.zoomed img{height:auto;max-height:none;object-fit:unset;flex-shrink:0}.plot-error{color:#9e2525;padding:18px;max-width:460px;text-align:center}.triage-form-pane{grid-column:2;grid-row:2;min-height:0;display:flex;flex-direction:column;background:var(--surface);border-left:1px solid var(--line)}.form-fields-stack{overflow-y:auto;flex:1;min-height:0;padding:17px 18px}.form-title{font-size:18px;font-weight:700;margin-bottom:12px}.score-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px;background:var(--bg)}.score-strip div span{display:block;font-size:11px;color:var(--muted);line-height:1.35;margin-bottom:4px}.score-strip div strong{font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.q-card{padding:13px 0}.q-divider{border:0;border-top:1px solid var(--line);margin:0}.sec-lbl{display:block;font-weight:650;font-size:14px;margin-bottom:8px}.q-note{font-size:12px;color:var(--muted);margin-bottom:8px}.choice-btn-group{display:grid;gap:6px}.choice-opt,.checkbox-grid label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.choice-opt{border:1px solid var(--line);border-radius:6px;padding:8px}.choice-opt:has(input:checked),.likert-bar label:has(input:checked){border-color:var(--accent);background:var(--surface2)}input[type=radio],input[type=checkbox]{accent-color:var(--accent);flex-shrink:0;margin:3px 0 0}.triage-select{font-size:13px;padding:9px}.checkbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}.confidence-btn-grid,.likert-bar{display:flex;gap:6px;flex-wrap:wrap}.conf-choice-btn,.likert-bar label{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:6px;padding:7px 9px;font-size:13px;cursor:pointer}.conf-choice-btn.selected{background:var(--primary);color:var(--on-primary);border-color:var(--accent)}.likert-bar label{display:flex;align-items:center;gap:5px}.likert-bar input{margin:0}.save-action-inline{border-top:1px solid var(--line);background:var(--surface);padding:12px 18px;flex-shrink:0}.save-action-inline small{display:block;margin-top:6px;font-size:11px;text-align:center;color:var(--muted)}.triage-ref-pane{display:none;position:absolute;top:60px;bottom:12px;left:12px;width:min(490px,calc(100% - 24px));z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);overflow:hidden}.triage-ref-pane.open{display:flex;flex-direction:column}.collapsed-ref-placeholder{display:none!important}.always-playbook-box,.left-ref-plot-box{display:none;flex:1;min-height:0;flex-direction:column}.always-playbook-box.visible,.left-ref-plot-box.visible{display:flex}.playbook-banner{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;border-bottom:1px solid var(--line);font-weight:700}.playbook-cards-stack{overflow:auto;padding:0 14px;flex:1}.pb-card{padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}.pb-card-head{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:6px}.pb-tag{color:var(--muted);font-size:11px}.pb-cues{color:var(--muted);font-size:12px;margin-top:6px}.left-ref-plot-viewport{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:8px;background:var(--bg)}.left-ref-plot-viewport img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}.ref-missing-note{padding:12px;color:var(--error)}
+@media(max-width:850px){.triage-modal-box{grid-template-columns:1fr;grid-template-rows:auto auto auto;overflow:auto}.triage-img-pane{grid-column:1;grid-row:2;min-height:420px;height:65vh}.triage-form-pane{grid-column:1;grid-row:3;border-left:0;border-top:1px solid var(--line)}.form-fields-stack{overflow:visible}.save-action-inline{position:sticky;bottom:0}.triage-ref-pane{position:fixed;top:100px;bottom:12px}.workspace-header{position:sticky;top:0;z-index:4}.next-task{align-items:flex-start;flex-direction:column}.queue-row{grid-template-columns:1fr auto}.queue-row .queue-day{grid-column:1}.queue-row .state{grid-column:2;grid-row:1/3}.wrapper{padding:18px 14px 32px}.panel,.selector-container,.cohort-group-block,.survey-section{padding:18px}.stepper{font-size:12px}.topbar{margin-bottom:24px}}
+  </style>
+</head>
+<body class="light-theme">
+
+  <div class="wrapper">
+    <div class="topbar"><div class="brand">SOC RESEARCH STUDY <span> / University of Waterloo</span></div><div class="actions"><button type="button" id="btnToggleTheme" class="btn-export">Dark Background</button><button type="button" id="btnExportSession" class="btn-export">Download CSV (<span id="loggedCount">0</span>)</button></div></div>
+    <header class="hero"><h1>Insider threat evaluation</h1><p class="subtitle">Review the assigned alerts, record your decisions, and complete the workload ratings and exit survey.</p></header>
+    <nav class="stepper" aria-label="Study progress"><div id="step1" class="current">1. Identify</div><div id="step2">2. Review alerts</div><div id="step3">3. Exit survey</div></nav>
+    <section class="selector-container"><div class="section-kicker">Step 1</div><h2>Participant access</h2><label class="selector-label" for="participantIdSelect">Your assigned participant ID</label><div class="selector-row"><select id="participantIdSelect" class="cohort-select"><option value="" disabled selected>Select participant (P01–P40)</option></select><button type="button" id="btnUnlockAssignedCohort" class="unlock-btn" disabled>Next →</button></div><div class="assignment-strip"><span id="roleStatusChip" class="role-chip"></span><span id="cohortStatusChip" class="role-chip"></span></div></section>
+    <div class="instructions-box"><details><summary>How the study works</summary><p>Review 12 alerts across five anonymized user profiles in the assigned order. Each saved decision is locked. After each of the two primary scenario blocks, complete a NASA-TLX workload rating. Dates are hidden; weekdays are shown. After all assessments and both ratings, the exit survey becomes available.</p><p>Keep this page open until you download your CSV. Responses are held in this browser session.</p></details><div id="manifestStatus" class="manifest-status" role="status">Loading study data…</div></div>
+    <div id="cohort-1" class="cohort-group-block"></div><div id="cohort-2" class="cohort-group-block"></div><div id="cohort-3" class="cohort-group-block"></div><div id="cohort-4" class="cohort-group-block"></div>
+    <section class="survey-section"><div class="section-kicker">Step 3</div><h2>Finish the study</h2><p class="section-desc">Complete all alerts and both workload ratings to open the exit survey.</p><div class="tlx-status-strip"><span id="tlxStatusBlock1" class="tlx-pill">Block 1: Pending</span><span id="tlxStatusBlock2" class="tlx-pill">Block 2: Pending</span></div><div id="surveyRoleTitle" class="survey-role-title"></div><a id="btnDynamicSurvey" href="#" class="survey-btn disabled-survey" target="_blank" rel="noopener noreferrer"><span id="surveyBtnLabel">Exit survey locked</span></a><div id="surveyParamPreview" hidden></div></section>
+    <footer class="footer-section"><details><summary>Research team and contact information</summary><div class="team-grid"><div><strong>Abdul Muqtadir Abbasi</strong><p>Principal Investigator · PhD Candidate</p><p>Systems Design Engineering, University of Waterloo</p><a class="email-link" href="mailto:amabbasi@uwaterloo.ca">amabbasi@uwaterloo.ca</a></div><div><strong>Fariha Muqtadir</strong><p>Co-Investigator · PhD Candidate</p><p>Systems Design Engineering, University of Waterloo</p><a class="email-link" href="mailto:fmuqtadi@uwaterloo.ca">fmuqtadi@uwaterloo.ca</a></div></div></details></footer>
+  </div>
+
+  <div id="matrixModal" class="image-modal">
+    <div class="modal-content-wrapper">
+      <div class="modal-header-bar">
+        <span id="lightboxTitle" style="font-weight:700;font-size:0.96rem;">Plot View</span>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close plot">Close</button>
+      </div>
+      <img class="modal-img" id="modalTargetImg" src="" alt="Explanation Plot View">
+    </div>
+  </div>
+
+  <!-- POST-BLOCK NASA-TLX WORKLOAD MODAL (Triggers Automatically After Block 1 & Block 2) -->
+  <div id="nasaTlxModal" class="image-modal">
+    <div id="nasaTlxBox" class="tlx-modal-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+        <span id="tlxModalTitle" class="passkey-header" style="margin:0;">Block 1 Workload Assessment (NASA-TLX)</span>
+        <span id="tlxDesignTag" class="badge" style="margin:0;">Design A</span>
+      </div>
+      <p id="tlxModalDesc" class="passkey-desc" style="margin-bottom:14px;">
+        Please rate your subjective workload across the scenario block you just completed (0 = Very Low, 100 = Very High).
+      </p>
+
+      <div class="tlx-item">
+        <div class="tlx-item-head">
+          <span>1. Mental Demand</span>
+          <span id="tlxValMental" class="tlx-val-badge">50</span>
+        </div>
+        <div class="tlx-item-desc">How mentally demanding was evaluating the alerts and explanations in this block?</div>
+        <div class="tlx-slider-row">
+          <span>Very Low (0)</span>
+          <input type="range" id="tlxSliderMental" min="0" max="100" step="5" value="50">
+          <span>Very High (100)</span>
+        </div>
+      </div>
+
+      <div class="tlx-item">
+        <div class="tlx-item-head">
+          <span>2. Physical Demand</span>
+          <span id="tlxValPhysical" class="tlx-val-badge">20</span>
+        </div>
+        <div class="tlx-item-desc">How physically demanding was interacting with the dashboard visualizations?</div>
+        <div class="tlx-slider-row">
+          <span>Very Low (0)</span>
+          <input type="range" id="tlxSliderPhysical" min="0" max="100" step="5" value="20">
+          <span>Very High (100)</span>
+        </div>
+      </div>
+
+      <div class="tlx-item">
+        <div class="tlx-item-head">
+          <span>3. Temporal Demand</span>
+          <span id="tlxValTemporal" class="tlx-val-badge">50</span>
+        </div>
+        <div class="tlx-item-desc">How hurried or rushed was the pace of the triage tasks in this block?</div>
+        <div class="tlx-slider-row">
+          <span>Very Low (0)</span>
+          <input type="range" id="tlxSliderTemporal" min="0" max="100" step="5" value="50">
+          <span>Very High (100)</span>
+        </div>
+      </div>
+
+      <div class="tlx-item">
+        <div class="tlx-item-head">
+          <span>4. Performance (Failure)</span>
+          <span id="tlxValPerf" class="tlx-val-badge">50</span>
+        </div>
+        <div class="tlx-item-desc">How unsuccessful were you in accomplishing what you were asked to do? (0 = Perfect, 100 = Failure)</div>
+        <div class="tlx-slider-row">
+          <span>Perfect (0)</span>
+          <input type="range" id="tlxSliderPerf" min="0" max="100" step="5" value="50">
+          <span>Failure (100)</span>
+        </div>
+      </div>
+
+      <div class="tlx-item">
+        <div class="tlx-item-head">
+          <span>5. Effort</span>
+          <span id="tlxValEffort" class="tlx-val-badge">50</span>
+        </div>
+        <div class="tlx-item-desc">How hard did you have to work to achieve your level of triage performance?</div>
+        <div class="tlx-slider-row">
+          <span>Very Low (0)</span>
+          <input type="range" id="tlxSliderEffort" min="0" max="100" step="5" value="50">
+          <span>Very High (100)</span>
+        </div>
+      </div>
+
+      <div class="tlx-item">
+        <div class="tlx-item-head">
+          <span>6. Frustration</span>
+          <span id="tlxValFrust" class="tlx-val-badge">50</span>
+        </div>
+        <div class="tlx-item-desc">How insecure, discouraged, irritated, stressed, and annoyed were you?</div>
+        <div class="tlx-slider-row">
+          <span>Very Low (0)</span>
+          <input type="range" id="tlxSliderFrust" min="0" max="100" step="5" value="50">
+          <span>Very High (100)</span>
+        </div>
+      </div>
+
+      <button type="button" id="btnSubmitNasaTlx" class="passkey-btn passkey-submit" style="width:100%;margin-top:6px;">
+        Save Block Workload Rating &amp; Continue
+      </button>
+    </div>
+  </div>
+
+  <!-- THIRD SCREEN: Full-Screen 3-Column Triage Modal -->
+  <div id="triageModal" class="image-modal">
+    <div class="triage-modal-box">
+
+      <div class="workspace-header"><div class="workspace-heading"><strong id="triageModalTitle">Alert review</strong><span id="triageDesignBadge" class="badge">Design A</span></div><div class="workspace-tools"><button type="button" class="zoom-btn" id="btnShowPlaybookLeft">Playbook</button><button type="button" class="zoom-btn" id="btnModalConfusionMatrix">Confusion matrix</button><button type="button" class="zoom-btn" id="btnModalBeeswarm">SHAP beeswarm</button><button type="button" class="modal-close" id="triageClose" aria-label="Close alert review">Close</button></div></div>
+      <div class="triage-ref-pane">
+        <div id="collapsedRefPlaceholder" class="collapsed-ref-placeholder">
+          <strong>Playbook &amp; Reference Hidden by Default</strong>
+          <span>Inspect the explanation chart in the center first. Click <strong>Playbook</strong> above only if you need scenario descriptions and indicator cues.</span>
+        </div>
+
+        <div id="leftRefPlotBox" class="left-ref-plot-box">
+          <div class="playbook-banner">
+            <span id="leftRefPlotTitle">Reference Plot</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="zoom-btn" id="btnExpandLeftRef" style="padding:2px 7px;font-size:0.72rem;">Full View</button>
+              <button type="button" class="zoom-btn" id="btnHideLeftPanel" style="padding:2px 7px;font-size:0.72rem;">Hide</button>
+            </div>
+          </div>
+          <div class="left-ref-plot-viewport">
+            <img id="leftRefPlotImg" src="" alt="Reference Plot">
+            <div id="leftRefMissingNote" class="ref-missing-note"></div>
+          </div>
+        </div>
+
+        <div class="always-playbook-box" id="alwaysPlaybookBox">
+          <div class="playbook-banner">
+            <span>SOC Scenario Playbook</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:0.72rem;color:#c7d2fe;">S1–S4 • Mixed • Benign</span>
+              <button type="button" class="zoom-btn" id="btnHidePlaybookBox" style="padding:2px 7px;font-size:0.72rem;">Hide</button>
+            </div>
+          </div>
+          <div class="playbook-cards-stack">
+            <div class="pb-card">
+              <div class="pb-card-head">
+                <span>Scenario 1: WikiLeaks Exfiltration</span>
+                <span class="pb-tag threat">Threat</span>
+              </div>
+              <div>User who did not previously use removable drives or work after hours suddenly begins logging in after hours, using a removable thumb drive, and uploading sensitive data to <code>wikileaks.org</code>, leaving the organization shortly thereafter.</div>
+              <div class="pb-cues"><strong>Primary:</strong> WikiLeaks Access, Thumb Drive / Removable Media Usage &bull; <strong>Secondary:</strong> After-Hours (Evening/Night/Weekend), Sudden Departure Flag</div>
+            </div>
+
+            <div class="pb-card">
+              <div class="pb-card-head">
+                <span>Scenario 2: Pre-Departure IP Theft</span>
+                <span class="pb-tag threat">Threat</span>
+              </div>
+              <div>User begins surfing external job websites and soliciting employment from a competitor. Before leaving the company, they use a thumb drive at markedly higher rates than their baseline to steal proprietary data.</div>
+              <div class="pb-cues"><strong>Primary:</strong> Thumb Drive Usage Count (sharp spike above baseline), Job Site Access / Competitor Email Count &bull; <strong>Secondary:</strong> Sudden Departure Flag, File / Http transitions</div>
+            </div>
+
+            <div class="pb-card">
+              <div class="pb-card-head">
+                <span>Scenario 3: Keylogger &amp; Sabotage</span>
+                <span class="pb-tag threat">Threat</span>
+              </div>
+              <div>Disgruntled system administrator downloads a keylogger and uses a thumb drive to transfer it to their supervisor's machine. The next day, they use the collected credentials to log in as the supervisor and send out an alarming mass email causing organization-wide panic before leaving immediately.</div>
+              <div class="pb-cues"><strong>Primary:</strong> Keylogger Download Count, Mass Email Count (&ge;5 recipients) &bull; <strong>Secondary:</strong> Thumb Drive Usage, Unauthorized / Suspicious PC Login, Sudden Departure Flag</div>
+            </div>
+
+            <div class="pb-card">
+              <div class="pb-card-head">
+                <span>Scenario 4: Lateral Snooping &amp; Home Email</span>
+                <span class="pb-tag threat">Threat</span>
+              </div>
+              <div>User repeatedly logs into another user's workstation, searches for interesting or confidential files, and emails them to their personal home email address (e.g., Gmail, Yahoo, Hotmail), with frequency escalating over time.</div>
+              <div class="pb-cues"><strong>Primary:</strong> Unauthorized / Non-Primary PC Login, Home Email Count &bull; <strong>Secondary:</strong> File Search / Decoy File Access Count, Http &rarr; File / File &rarr; Http transitions</div>
+            </div>
+
+            <div class="pb-card">
+              <div class="pb-card-head">
+                <span>Mixed Mode: Multi-Vector Attack</span>
+                <span class="pb-tag mixed">Mixed</span>
+              </div>
+              <div>Compound threat profile in which a user exhibits behavioral indicators spanning <strong>two or more</strong> distinct insider scenarios within the same observation window (e.g., unauthorized PC snooping + home email exfiltration combined with WikiLeaks uploads or job-search USB theft).</div>
+              <div class="pb-cues"><strong>Primary:</strong> Two or more primary threat indicators active simultaneously &bull; <strong>Secondary:</strong> Multi-channel spikes across email, http, file, and after-hours timing</div>
+            </div>
+
+            <div class="pb-card">
+              <div class="pb-card-head">
+                <span>Benign Anomaly: Non-Malicious Outlier</span>
+                <span class="pb-tag benign">Benign</span>
+              </div>
+              <div>Legitimate employee whose daily reconstruction score crosses the MAD threshold due to an unusual but benign workload surge (deadline crunch, heavy email volume, atypical meeting gaps, or routine authorized USB use) with <strong>no</strong> malicious exfiltration or unauthorized access.</div>
+              <div class="pb-cues"><strong>Primary:</strong> Routine Workload / Timing Spike &bull; <strong>Secondary:</strong> Occasional authorized Thumb Drive or Weekend work without WikiLeaks, keyloggers, decoy files, or unauthorized logins</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMN 2 (MIDDLE): Wide Full-Height Behavioral Plot Pane Without Scrollbars -->
+      <div class="triage-img-pane">
+        <div class="zoom-toolbar">
+<strong>1. Review the evidence</strong>
+          <div class="zoom-btn-group">
+            <button type="button" class="zoom-btn" id="btnZoomOut" title="Zoom Out">&minus;</button>
+            <button type="button" class="zoom-btn" id="btnZoomReset" title="Fit Full Plot"><span id="zoomLevelLabel">100%</span></button>
+            <button type="button" class="zoom-btn" id="btnZoomIn" title="Zoom In">+</button>
+            <button type="button" class="zoom-btn" id="btnFullLightbox" style="border-color:#0284c7;color:#0284c7;">Expand Plot</button>
+          </div>
+        </div>
+
+        <div id="designGuideBar" class="design-guide-bar"></div>
+
+        <div class="triage-img-viewport" id="triageImgViewport">
+          <img id="triageTargetImg" src="" alt="Behavioral Explanation Plot" title="Full plot fitted to screen; click to toggle 100% / 145% zoom"><p id="plotError" class="plot-error" hidden>Assigned explanation image could not be loaded. Close this alert and contact the research team. No decision can be saved until the correct image loads.</p>
+        </div>
+      </div>
+
+      <!-- COLUMN 3 (RIGHT): Clearly Separated Question Blocks + Divider Lines + Higher Save Button -->
+      <div class="triage-form-pane">
+        <div class="form-fields-stack">
+<div class="form-title">2. Record your decision</div>
+
+          <div class="score-strip" id="scoreStripContainer"></div>
+
+          <div class="q-card" data-q="1">
+            <label class="sec-lbl">1. Triage Classification Decision</label>
+            <div class="choice-btn-group">
+              <label class="choice-opt">
+                <input type="radio" name="decision" value="THREAT">
+                <span>Escalate as Insider Threat / Malicious Anomaly</span>
+              </label>
+              <label class="choice-opt">
+                <input type="radio" name="decision" value="BENIGN">
+                <span>Dismiss as Benign (Normal or Benign Anomaly)</span>
+              </label>
+              <label class="choice-opt muted-opt">
+                <input type="radio" name="decision" value="PREFER_NOT_TO_ANSWER">
+                <span>Prefer not to answer</span>
+              </label>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <div class="q-card" data-q="2">
+            <label class="sec-lbl" for="primaryCue">2. Primary Behavioral Indicator (Strongest Driver)</label>
+            <div class="q-note">Playbook scenarios list multiple primary cues—pick the <strong>single strongest driver</strong> (largest &sigma;/SHAP push or sharp 0&rarr;nonzero shift) here, and check other active cues in Q3.</div>
+            <select id="primaryCue" class="triage-select">
+              <option value="">-- Select primary indicator --</option>
+              <option value="wikileaks_access">WikiLeaks Access</option>
+              <option value="thumb_removable_drive">Thumb Drive / Removable Media Usage</option>
+              <option value="job_site_competitor">Job Site Surfing / Competitor Email</option>
+              <option value="keylogger_download">Keylogger / Spyware Download</option>
+              <option value="mass_email">Mass Email Burst (5 or more Recipients)</option>
+              <option value="unauthorized_pc_login">Unauthorized / Non-Primary PC Logon</option>
+              <option value="file_search_decoy">Decoy / Sensitive File Search &amp; Access</option>
+              <option value="home_email">Personal / Home Email Exfiltration</option>
+              <option value="after_hours_departure">After-Hours (Evening / Night / Weekend) / Sudden Departure</option>
+              <option value="workload_timing_spike">Routine Workload / Inter-Activity Timing Spike</option>
+              <option value="prefer_not_to_answer">Prefer not to answer</option>
+            </select>
+          </div>
+
+          <hr class="q-divider">
+
+          <div class="q-card" data-q="3">
+            <label class="sec-lbl">3. Secondary / Co-Occurring Indicators</label>
+            <div class="checkbox-grid" id="secondaryCueGroup">
+              <label><input type="checkbox" name="secondaryCue" value="wikileaks_access"> WikiLeaks Access</label>
+              <label><input type="checkbox" name="secondaryCue" value="thumb_removable_drive"> Thumb / Removable Drive</label>
+              <label><input type="checkbox" name="secondaryCue" value="job_site_competitor"> Job Site / Competitor</label>
+              <label><input type="checkbox" name="secondaryCue" value="keylogger_download"> Keylogger Download</label>
+              <label><input type="checkbox" name="secondaryCue" value="mass_email"> Mass Email (&ge;5 recip.)</label>
+              <label><input type="checkbox" name="secondaryCue" value="unauthorized_pc_login"> Unauthorized PC Login</label>
+              <label><input type="checkbox" name="secondaryCue" value="file_search_decoy"> Decoy / File Access</label>
+              <label><input type="checkbox" name="secondaryCue" value="home_email"> Home Email</label>
+              <label><input type="checkbox" name="secondaryCue" value="after_hours_weekend"> After-Hours / Weekend</label>
+              <label><input type="checkbox" name="secondaryCue" value="sudden_departure"> Sudden Departure</label>
+              <label><input type="checkbox" name="secondaryCue" value="workload_timing_spike"> Workload / Timing</label>
+              <label><input type="checkbox" name="secondaryCue" value="prefer_not_to_answer"> Prefer not to answer</label>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <div class="q-card" data-q="4">
+            <label class="sec-lbl" for="scenarioHypothesis">4. Suspected Scenario / Pattern Type</label>
+            <select id="scenarioHypothesis" class="triage-select">
+              <option value="">-- Select scenario / pattern type --</option>
+              <option value="S1_wikileaks">Scenario 1: WikiLeaks Exfiltration (USB + WikiLeaks + After-Hours)</option>
+              <option value="S2_ip_theft">Scenario 2: Pre-Departure IP Theft (Job Sites / Competitor + USB)</option>
+              <option value="S3_keylogger_sabotage">Scenario 3: Keylogger / Mass Email Sabotage</option>
+              <option value="S4_lateral_home_email">Scenario 4: Unauthorized PC Login + File Search + Home Email</option>
+              <option value="MIXED_MODE">Mixed Mode: Multiple Co-Occurring Attack Scenarios</option>
+              <option value="BENIGN_ANOMALY">Benign Anomaly: High Workload / Timing Shift (Non-Malicious)</option>
+              <option value="NORMAL_BASELINE">Normal Baseline Activity</option>
+              <option value="prefer_not_to_answer">Prefer not to answer</option>
+            </select>
+          </div>
+
+          <hr class="q-divider">
+
+          <div class="q-card" data-q="5">
+            <label class="sec-lbl">
+              5. Decision Confidence: <strong id="confidenceVal" style="color:#8b5cf6;">-- Not selected --</strong>
+            </label>
+            <div class="confidence-btn-grid" id="confidenceBtnGroup">
+              <button type="button" class="conf-choice-btn" data-val="0">0% (Guess)</button>
+              <button type="button" class="conf-choice-btn" data-val="25">25%</button>
+              <button type="button" class="conf-choice-btn" data-val="50">50%</button>
+              <button type="button" class="conf-choice-btn" data-val="75">75%</button>
+              <button type="button" class="conf-choice-btn" data-val="100">100% (Certain)</button>
+              <button type="button" class="conf-choice-btn" data-val="prefer_not_to_answer">Prefer not to answer</button>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <div class="q-card" data-q="6">
+            <label class="sec-lbl">6. Explanation Helpfulness (1 = Low, 5 = High)</label>
+            <div class="likert-bar" id="helpfulnessLikert">
+              <label><input type="radio" name="helpfulness" value="1">1</label>
+              <label><input type="radio" name="helpfulness" value="2">2</label>
+              <label><input type="radio" name="helpfulness" value="3">3</label>
+              <label><input type="radio" name="helpfulness" value="4">4</label>
+              <label><input type="radio" name="helpfulness" value="5">5</label>
+              <label><input type="radio" name="helpfulness" value="prefer_not_to_answer">Prefer not to answer</label>
+            </div>
+          </div>
+
+        </div>
+          <div class="save-action-inline">
+            <div id="triageValidationMsg" style="color:#ef4444;font-size:0.78rem;margin-bottom:5px;display:none;">
+              Please complete Questions 1, 2, 4, 5, and 6 before saving.
+            </div>
+            <button type="button" id="btnSaveTriage" class="passkey-btn passkey-submit" style="width:100%;">
+              Save decision &amp; continue
+            </button>
+            <small>Saved decisions cannot be changed.</small>
+          </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="passkeyModal" class="image-modal">
+    <div class="passkey-modal-content">
+      <div class="passkey-header">Verification Required</div>
+      <div class="passkey-desc" id="passkeyModalDesc">Please enter the 5-digit security token key assigned to this tracking environment row.</div>
+      <input type="password" id="passkeyField" class="passkey-input" maxlength="5" placeholder="•••••">
+      <p id="passkeyError" role="alert" hidden style="color:var(--error);margin-bottom:12px">Incorrect passkey. Please try again.</p>
+      <div class="passkey-btn-stack">
+        <button type="button" id="passkeyCancelBtn" class="passkey-btn passkey-cancel">Cancel</button>
+        <button type="button" id="passkeySubmitBtn" class="passkey-btn passkey-submit">Unlock study</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const passkeyRegistry = {
+      'cohort-1': '12034',
+      'cohort-2': '21043',
+      'cohort-3': '34012',
+      'cohort-4': '43021'
+    };
+
+    const AI_HELPER_ENABLED_IN_TESTING = false;
+
+    const SURVEY_URLS = {
+      STUDENT: 'https://uwaterloo.ca1.qualtrics.com/jfe/form/SV_4YPO3Rt5gWzX5NI',
+      ANALYST: 'https://uwaterloo.ca1.qualtrics.com/jfe/form/SV_4YPO3Rt5gWzX5NI'
+    };
+
+    const ANONYMIZED_USER_MAP = {
+      'ALT1465': '191',
+      'CIF1430': '292',
+      'CRD0272': '393',
+      'AMC1883': '494',
+      'AAB1302': '595'
+    };
+
+    function getAnonUserCode(certId) {
+      const upper = String(certId || '').trim().toUpperCase();
+      return ANONYMIZED_USER_MAP[upper] || upper;
+    }
+
+    function getAnonUserLabel(certId) {
+      return `User ${getAnonUserCode(certId)}`;
+    }
+
+    const ALLOWED_TESTING_DATES = {
+      'ALT1465': ['2010-08-20', '2010-08-11', '2010-08-13'],
+      'CRD0272': ['2010-07-15', '2010-07-17'],
+      'CIF1430': ['2010-08-02', '2010-08-30', '2010-07-26'],
+      'AMC1883': ['2011-02-11', '2011-01-22']
+    };
+
+    const BENIGN_CHECK_CERT_ID = 'AAB1302';
+    const MAX_BENIGN_CHECK_TRIALS = 2;
+
+    const COHORT_MATRIX = {
+      'cohort-1': {
+        title: 'Testing Cohort Group 1',
+        shortCode: 'C1',
+        blockOrder: 'A_to_B',
+        orderCode: 'A_S1_S3__BENIGN_A__B_S2_S4',
+        composition: 'P01–P10 (P01–P05 STU • P06–P10 SOC) • A -> B: A={191,393} (5), B={292,494} (5), User 595 (Slot 3, A)',
+        slots: [
+          { cert_id: 'ALT1465', scenario: 'S1', label: 'User 191', design: 'A', isBenignCheck: false },
+          { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'A', isBenignCheck: false },
+          { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'A', isBenignCheck: true },
+          { cert_id: 'CIF1430', scenario: 'S2', label: 'User 292', design: 'B', isBenignCheck: false },
+          { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'B', isBenignCheck: false }
+        ]
+      },
+      'cohort-2': {
+        title: 'Testing Cohort Group 2',
+        shortCode: 'C2',
+        blockOrder: 'A_to_B',
+        orderCode: 'A_S2_S4__BENIGN_A__B_S1_S3',
+        composition: 'P11–P20 (P11–P15 STU • P16–P20 SOC) • A -> B: A={292,494} (5), B={191,393} (5), User 595 (Slot 2, A)',
+        slots: [
+          { cert_id: 'CIF1430', scenario: 'S2', label: 'User 292', design: 'A', isBenignCheck: false },
+          { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'A', isBenignCheck: true },
+          { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'A', isBenignCheck: false },
+          { cert_id: 'ALT1465', scenario: 'S1', label: 'User 191', design: 'B', isBenignCheck: false },
+          { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'B', isBenignCheck: false }
+        ]
+      },
+      'cohort-3': {
+        title: 'Testing Cohort Group 3',
+        shortCode: 'C3',
+        blockOrder: 'B_to_A',
+        orderCode: 'B_S1_S3__BENIGN_A__A_S2_S4',
+        composition: 'P21–P30 (P21–P25 STU • P26–P30 SOC) • B -> A: B={191,393} (5), A={292,494} (5), User 595 (Slot 3, A)',
+        slots: [
+          { cert_id: 'ALT1465', scenario: 'S1', label: 'User 191', design: 'B', isBenignCheck: false },
+          { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'B', isBenignCheck: false },
+          { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'A', isBenignCheck: true },
+          { cert_id: 'CIF1430', scenario: 'S2', label: 'User 292', design: 'A', isBenignCheck: false },
+          { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'A', isBenignCheck: false }
+        ]
+      },
+      'cohort-4': {
+        title: 'Testing Cohort Group 4',
+        shortCode: 'C4',
+        blockOrder: 'B_to_A',
+        orderCode: 'B_S2_S4__BENIGN_A__A_S1_S3',
+        composition: 'P31–P40 (P31–P35 STU • P36–P40 SOC) • B -> A: B={292,494} (5), A={191,393} (5), User 595 (Slot 2, A)',
+        slots: [
+          { cert_id: 'CIF1430', scenario: 'S2', label: 'User 292', design: 'B', isBenignCheck: false },
+          { cert_id: 'AAB1302', scenario: 'BENIGN', label: 'User 595', design: 'A', isBenignCheck: true },
+          { cert_id: 'AMC1883', scenario: 'S4', label: 'User 494', design: 'B', isBenignCheck: false },
+          { cert_id: 'ALT1465', scenario: 'S1', label: 'User 191', design: 'A', isBenignCheck: false },
+          { cert_id: 'CRD0272', scenario: 'S3', label: 'User 393', design: 'A', isBenignCheck: false }
+        ]
+      }
+    };
+
+    let manifestTrials = [];
+    let manifestState = "loading";
+    let pendingCohortId = '';
+    let unlockedCohortId = '';
+    let activeTrialContext = null;
+    let pendingTlxContext = null;
+    // Hidden by default: 'none' | 'playbook' | 'cm' | 'bs'
+    let activeLeftRefMode = 'none';
+    let selectedConfidenceVal = '';
+    let currentZoomPct = 100;
+    let sessionSequenceCounter = 0;
+    const triageResponses = {};
+    // Stores post-block NASA-TLX ratings keyed by `${cohortId}__block_${blockNum}`
+    const blockTlxResponses = {};
+
+    let trialTelemetry = {
+      trial_order: 0,
+      case_load_ts: 0,
+      first_interaction_ts: null,
+      verdict_changes: 0,
+      max_scroll_depth_pct: 100,
+      chart_interaction_count: 0,
+      chart_dwell_ms: 0,
+      chart_hover_enter_ts: null,
+      playbook_opened_count: 0,
+      confusion_matrix_opened_count: 0,
+      beeswarm_opened_count: 0,
+      ai_helper_opened_count: 0,
+      ai_queries_count: 0
+    };
+
+    function setConfidenceSelection(val) {
+      selectedConfidenceVal = val ? String(val) : '';
+      const valSpan = document.getElementById('confidenceVal');
+      if (!selectedConfidenceVal) {
+        valSpan.textContent = '-- Not selected --';
+      } else if (selectedConfidenceVal === 'prefer_not_to_answer') {
+        valSpan.textContent = 'Prefer not to answer';
+      } else {
+        valSpan.textContent = `${selectedConfidenceVal}%`;
+      }
+
+      document.querySelectorAll('.conf-choice-btn').forEach(btn => {
+        btn.classList.toggle('selected', selectedConfidenceVal !== '' && btn.getAttribute('data-val') === selectedConfidenceVal);
+      });
+    }
+
+    document.querySelectorAll('.conf-choice-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        markFirstInteraction();
+        setConfidenceSelection(this.getAttribute('data-val'));
+      });
+    });
+
+    function applyThemePreference(isLight) {
+      document.body.classList.toggle('light-theme', Boolean(isLight));
+      const btn = document.getElementById('btnToggleTheme');
+      if (btn) {
+        btn.textContent = isLight ? 'Dark Background' : 'Light Background';
+      }
+      try {
+        localStorage.setItem('soc_testing_theme', isLight ? 'light' : 'dark');
+      } catch {}
+    }
+
+    document.getElementById('btnToggleTheme').addEventListener('click', () => {
+      const nextIsLight = !document.body.classList.contains('light-theme');
+      applyThemePreference(nextIsLight);
+    });
+
+    function basename(pathStr) {
+      return String(pathStr || '').split(/[\\/]/).pop();
+    }
+
+    function resolvePlotPath(trial, designKey, folderName, suffix) {
+      const rawPath = trial?.[designKey];
+      const fileName = basename(rawPath) || `${trial.trial_id}_${suffix}.png`;
+      return `./data/testing/${folderName}/${fileName}`;
+    }
+
+    function buildReferenceCandidateUrls(slot, trial, kind) {
+      const cert = String(slot?.cert_id || trial?.cert_id || '').toUpperCase();
+      const scen = String(slot?.scenario || trial?.scenario || '').toUpperCase();
+      const manifestKeys = kind === 'cm'
+        ? ['confusion_matrix_path', 'cm_path', 'confusion_matrix']
+        : ['beeswarm_path', 'shap_beeswarm_path', 'shap_summary_path', 'beeswarm'];
+
+      const candidates = [];
+      for (const k of manifestKeys) {
+        if (trial && typeof trial[k] === 'string' && trial[k].trim()) {
+          const val = trial[k].trim();
+          candidates.push(val);
+          candidates.push(`./data/testing/${kind === 'cm' ? 'confusion_matrices' : 'beeswarms'}/${basename(val)}`);
+        }
+      }
+
+      const fileNames = kind === 'cm'
+        ? [
+            `confusion_matrix_${scen}_${cert}.png`,
+            `confusion_matrix_${cert}_${scen}.png`,
+            `confusion_matrix_${cert}.png`,
+            `confusion_matrix_${scen}.png`
+          ]
+        : [
+            `beeswarm_${scen}_${cert}.png`,
+            `beeswarm_${cert}_${scen}.png`,
+            `beeswarm_${cert}.png`,
+            `beeswarm_${scen}.png`
+          ];
+
+      const dirs = kind === 'cm'
+        ? ['./data/testing/confusion_matrices', './data/confusion_matrices', './data/testing']
+        : ['./data/testing/beeswarms', './data/beeswarms', './data/testing'];
+
+      for (const dir of dirs) {
+        for (const fn of fileNames) {
+          candidates.push(`${dir}/${fn}`);
+        }
+      }
+      return [...new Set(candidates)];
+    }
+
+    function loadCandidateImage(imgEl, candidates, onSuccess, onAllFailed) {
+      let idx = 0;
+      function tryNext() {
+        if (idx >= candidates.length) {
+          if (onAllFailed) onAllFailed(candidates);
+          return;
+        }
+        const url = candidates[idx++];
+        imgEl.onload = () => {
+          imgEl.onload = null;
+          imgEl.onerror = null;
+          if (onSuccess) onSuccess(url);
+        };
+        imgEl.onerror = () => {
+          tryNext();
+        };
+        imgEl.src = url;
+      }
+      tryNext();
+    }
+
+    function setLeftPanelMode(mode) {
+      activeLeftRefMode = mode;
+      document.querySelector(".triage-ref-pane").classList.toggle("open", mode !== "none");
+      const placeholderBox = document.getElementById('collapsedRefPlaceholder');
+      const pbBox = document.getElementById('alwaysPlaybookBox');
+      const refBox = document.getElementById('leftRefPlotBox');
+      const pbBtn = document.getElementById('btnShowPlaybookLeft');
+      const cmBtn = document.getElementById('btnModalConfusionMatrix');
+      const bsBtn = document.getElementById('btnModalBeeswarm');
+
+      pbBtn.classList.remove('active-ref');
+      cmBtn.classList.remove('active-ref');
+      bsBtn.classList.remove('active-ref');
+
+      placeholderBox.style.display = 'none';
+      pbBox.classList.remove('visible');
+      refBox.classList.remove('visible');
+
+      if (mode === 'none') {
+        placeholderBox.style.display = 'flex';
+        return;
+      }
+
+      if (mode === 'playbook') {
+        pbBtn.classList.add('active-ref');
+        pbBox.classList.add('visible');
+        return;
+      }
+
+      refBox.classList.add('visible');
+
+      const refImg = document.getElementById('leftRefPlotImg');
+      const refTitle = document.getElementById('leftRefPlotTitle');
+      const missingNote = document.getElementById('leftRefMissingNote');
+      missingNote.style.display = 'none';
+      refImg.style.display = 'none';
+
+      const anonCode = activeTrialContext ? getAnonUserCode(activeTrialContext.slot.cert_id) : '';
+      const slot = activeTrialContext?.slot;
+      const trial = activeTrialContext?.trial;
+
+      if (mode === 'cm') {
+        cmBtn.classList.add('active-ref');
+        refTitle.textContent = `Confusion Matrix — User ${anonCode}`;
+        const candidates = buildReferenceCandidateUrls(slot, trial, 'cm');
+        loadCandidateImage(
+          refImg,
+          candidates,
+          (loadedUrl) => {
+            refImg.setAttribute('data-loaded-src', loadedUrl);
+            refImg.style.display = 'block';
+          },
+          () => {
+            missingNote.style.display = 'block';
+            missingNote.textContent = `Confusion Matrix image not found for User ${anonCode}. Click "Hide" or "Playbook" to return.`;
+          }
+        );
+      } else if (mode === 'bs') {
+        bsBtn.classList.add('active-ref');
+        refTitle.textContent = `Global SHAP Beeswarm — User ${anonCode}`;
+        const candidates = buildReferenceCandidateUrls(slot, trial, 'bs');
+        loadCandidateImage(
+          refImg,
+          candidates,
+          (loadedUrl) => {
+            refImg.setAttribute('data-loaded-src', loadedUrl);
+            refImg.style.display = 'block';
+          },
+          () => {
+            missingNote.style.display = 'block';
+            missingNote.textContent = `SHAP Beeswarm image not found for User ${anonCode}. Click "Hide" or "Playbook" to return.`;
+          }
+        );
+      }
+    }
+
+    function isBenignTrialSlot(slot, trial) {
+      return Boolean(
+        slot?.isBenignCheck ||
+        String(slot?.cert_id || '').toUpperCase() === BENIGN_CHECK_CERT_ID ||
+        String(trial?.cert_id || '').toUpperCase() === BENIGN_CHECK_CERT_ID ||
+        String(trial?.scenario || '').toUpperCase() === 'BENIGN'
+      );
+    }
+
+    function getEffectiveDesign(slot, trial) {
+      if (isBenignTrialSlot(slot, trial)) return 'A';
+      return slot?.design === 'B' ? 'B' : 'A';
+    }
+
+    // Determine whether a slot belongs to Block 1 (first 2 primary profiles) or Block 2 (last 2 primary profiles)
+    function getPrimaryBlockNumberForSlot(cohortId, slotIdx) {
+      const cfg = COHORT_MATRIX[cohortId];
+      if (!cfg) return null;
+      const slot = cfg.slots[slotIdx];
+      if (!slot || slot.isBenignCheck) return null;
+      const primaryIndices = cfg.slots
+        .map((s, idx) => (!s.isBenignCheck ? idx : -1))
+        .filter(idx => idx !== -1);
+      const pos = primaryIndices.indexOf(slotIdx);
+      if (pos === -1) return null;
+      return pos < 2 ? 1 : 2;
+    }
+
+    function markFirstInteraction() {
+      if (trialTelemetry.first_interaction_ts === null && trialTelemetry.case_load_ts > 0) {
+        trialTelemetry.first_interaction_ts = performance.now();
+      }
+    }
+
+    function updateScrollDepth() {
+      const vp = document.getElementById('triageImgViewport');
+      if (!vp) return;
+      const scrollable = vp.scrollHeight - vp.clientHeight;
+      let pct = 100;
+      if (scrollable > 4) {
+        pct = Math.min(100, Math.max(0, ((vp.scrollTop + vp.clientHeight) / vp.scrollHeight) * 100));
+      }
+      if (pct > trialTelemetry.max_scroll_depth_pct) {
+        trialTelemetry.max_scroll_depth_pct = Number(pct.toFixed(1));
+      }
+    }
+
+    function flushChartDwell() {
+      if (trialTelemetry.chart_hover_enter_ts !== null) {
+        trialTelemetry.chart_dwell_ms += (performance.now() - trialTelemetry.chart_hover_enter_ts);
+        trialTelemetry.chart_hover_enter_ts = null;
+      }
+    }
+
+    function openLightboxPlot(src, title) {
+      if (!src) return;
+      document.getElementById('lightboxTitle').textContent = title || 'Plot View';
+      document.getElementById('modalTargetImg').src = src;
+      document.getElementById('matrixModal').style.display = 'flex';
+    }
+
+    function resolveShapBoundValue(trial, primaryKeys, fallbackKeys) {
+      for (const k of [...primaryKeys, ...fallbackKeys]) {
+        if (trial && trial[k] !== undefined && trial[k] !== null && trial[k] !== '') {
+          const num = Number(trial[k]);
+          return Number.isFinite(num) ? num : String(trial[k]);
+        }
+      }
+      return 'missing_in_manifest';
+    }
+
+    function resolveParticipantAssignment(globalId) {
+      const idNum = parseInt(globalId, 10);
+      if (!idNum || idNum < 1 || idNum > 40) return null;
+      const cohortIndex = Math.floor((idNum - 1) / 10) + 1;
+      const withinCohortSlot = ((idNum - 1) % 10) + 1;
+      const isStudent = withinCohortSlot <= 5;
+      const cohortId = `cohort-${cohortIndex}`;
+      const cohortCfg = COHORT_MATRIX[cohortId];
+      const paddedId = `P${String(idNum).padStart(2, '0')}`;
+      const compositeId = `${paddedId}_${cohortCfg.shortCode}_${isStudent ? 'STU' : 'SOC'}`;
+
+      return {
+        globalId: idNum,
+        paddedId,
+        compositeId,
+        withinCohortSlot,
+        cohortIndex,
+        cohortId,
+        cohortTitle: cohortCfg.title,
+        blockOrder: cohortCfg.blockOrder,
+        orderCode: cohortCfg.orderCode,
+        isStudent,
+        roleCode: isStudent ? 'Student_Staff' : 'SOC_Analyst',
+        roleDisplay: isStudent ? 'University Student / Staff' : 'Professional SOC Analyst'
+      };
+    }
+
+    function populateParticipantDropdown() {
+      const sel = document.getElementById('participantIdSelect');
+      for (let c = 1; c <= 4; c++) {
+        const og = document.createElement('optgroup');
+        const startId = (c - 1) * 10 + 1;
+        const endId = c * 10;
+        og.label = `Cohort ${c} (P${String(startId).padStart(2, '0')}–P${String(endId).padStart(2, '0')})`;
+        for (let i = startId; i <= endId; i++) {
+          const info = resolveParticipantAssignment(i);
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = info.paddedId;
+          og.appendChild(opt);
+        }
+        sel.appendChild(og);
+      }
+    }
+
+    function applyZoom(pct) {
+      const img = document.getElementById('triageTargetImg');
+      const viewport = document.getElementById('triageImgViewport');
+      const label = document.getElementById('zoomLevelLabel');
+
+      currentZoomPct = Math.min(250, Math.max(100, pct));
+      label.textContent = `${currentZoomPct}%`;
+
+      if (currentZoomPct === 100) {
+        viewport.classList.remove('zoomed');
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.cursor = 'zoom-in';
+        viewport.scrollTop = 0;
+        viewport.scrollLeft = 0;
+      } else {
+        viewport.classList.add('zoomed');
+        img.style.width = `${currentZoomPct}%`;
+        img.style.height = 'auto';
+        img.style.cursor = 'zoom-out';
+      }
+      requestAnimationFrame(updateScrollDepth);
+    }
+
+    function syncSecondaryExclusions() {
+      const selectedPrimary = document.getElementById('primaryCue').value;
+      document.querySelectorAll('input[name="secondaryCue"]').forEach(cb => {
+        const isSame = selectedPrimary && selectedPrimary !== 'prefer_not_to_answer' && cb.value === selectedPrimary;
+        if (isSame) {
+          cb.checked = false;
+          cb.disabled = true;
+          cb.parentElement.style.opacity = '0.42';
+          cb.parentElement.title = 'Already selected as Primary Indicator';
+        } else {
+          cb.disabled = false;
+          cb.parentElement.style.opacity = '1';
+          cb.parentElement.title = '';
+        }
+      });
+    }
+
+    function getTrialsForUser(certId, isBenignCheck = false) {
+      const upperCert = String(certId || '').toUpperCase();
+      const matches = manifestTrials.filter(t => String(t.cert_id || '').toUpperCase() === upperCert);
+      if (isBenignCheck || upperCert === BENIGN_CHECK_CERT_ID) {
+        return matches.slice(0, MAX_BENIGN_CHECK_TRIALS);
+      }
+      const allowedDates = ALLOWED_TESTING_DATES[upperCert];
+      if (!allowedDates) return matches;
+      return matches
+        .filter(t => allowedDates.includes(t.date))
+        .sort((a, b) => allowedDates.indexOf(a.date) - allowedDates.indexOf(b.date));
+    }
+
+    function getCohortTrialSequence(cohortId) {
+      const cfg = COHORT_MATRIX[cohortId];
+      if (!cfg) return [];
+      const seq = [];
+      cfg.slots.forEach((slot, sIdx) => {
+        const userTrials = getTrialsForUser(slot.cert_id, Boolean(slot.isBenignCheck));
+        const blockNum = getPrimaryBlockNumberForSlot(cohortId, sIdx);
+        userTrials.forEach((tr, tIdx) => {
+          const key = `${cohortId}__${slot.cert_id}__${slot.design}__${tr.trial_id}`;
+          const isPrimaryScenario = !isBenignTrialSlot(slot, tr) && ['S1', 'S2', 'S3', 'S4'].includes(String(tr.scenario || '').toUpperCase());
+          seq.push({
+            key, cohortId, sIdx, tIdx, blockNum, slot, trial: tr, isPrimaryScenario,
+            isDone: Boolean(triageResponses[key])
+          });
+        });
+      });
+      return seq;
+    }
+
+    // Bind live slider readouts for NASA-TLX
+    [
+      ['tlxSliderMental', 'tlxValMental'],
+      ['tlxSliderPhysical', 'tlxValPhysical'],
+      ['tlxSliderTemporal', 'tlxValTemporal'],
+      ['tlxSliderPerf', 'tlxValPerf'],
+      ['tlxSliderEffort', 'tlxValEffort'],
+      ['tlxSliderFrust', 'tlxValFrust']
+    ].forEach(([sliderId, valId]) => {
+      document.getElementById(sliderId).addEventListener('input', function () {
+        document.getElementById(valId).textContent = this.value;
+      });
+    });
+
+    function openPostBlockNasaTlxModal(cohortId, blockNum, designCode) {
+      pendingTlxContext = { cohortId, blockNum, designCode };
+      const isA = designCode === 'A';
+      const box = document.getElementById('nasaTlxBox');
+      box.className = `tlx-modal-content ${isA ? 'theme-a' : 'theme-b'}`;
+
+      document.getElementById('tlxModalTitle').textContent =
+        `Block ${blockNum} Workload Assessment (NASA-TLX)`;
+      const tag = document.getElementById('tlxDesignTag');
+      tag.textContent = isA ? 'Design A — Z-Score' : 'Design B — SHAP';
+      tag.style.color = isA ? '#38bdf8' : '#fda4af';
+      tag.style.borderColor = isA ? '#38bdf8' : '#f43f5e';
+
+      document.getElementById('tlxModalDesc').textContent =
+        `You just finished Block ${blockNum} using ${isA ? 'Design A (Z-Score Deviation)' : 'Design B (SHAP Waterfall)'}. Please rate your cognitive workload across these 6 dimensions before continuing.`;
+
+      const defaults = {
+        tlxSliderMental: ['tlxValMental', 50],
+        tlxSliderPhysical: ['tlxValPhysical', 20],
+        tlxSliderTemporal: ['tlxValTemporal', 50],
+        tlxSliderPerf: ['tlxValPerf', 50],
+        tlxSliderEffort: ['tlxValEffort', 50],
+        tlxSliderFrust: ['tlxValFrust', 50]
+      };
+      Object.entries(defaults).forEach(([sId, [vId, defVal]]) => {
+        document.getElementById(sId).value = defVal;
+        document.getElementById(vId).textContent = defVal;
+      });
+
+      document.getElementById('nasaTlxModal').style.display = 'flex';
+    }
+
+    document.getElementById('btnSubmitNasaTlx').addEventListener('click', () => {
+      if (!pendingTlxContext) return;
+      const { cohortId, blockNum, designCode } = pendingTlxContext;
+      const m = Number(document.getElementById('tlxSliderMental').value);
+      const p = Number(document.getElementById('tlxSliderPhysical').value);
+      const t = Number(document.getElementById('tlxSliderTemporal').value);
+      const pf = Number(document.getElementById('tlxSliderPerf').value);
+      const e = Number(document.getElementById('tlxSliderEffort').value);
+      const fr = Number(document.getElementById('tlxSliderFrust').value);
+      const rawMean = Number(((m + p + t + pf + e + fr) / 6).toFixed(2));
+
+      const tlxKey = `${cohortId}__block_${blockNum}`;
+      blockTlxResponses[tlxKey] = {
+        block_number: blockNum,
+        design_condition: designCode === 'A' ? 'Design_A' : 'Design_B',
+        nasa_tlx_mental: m,
+        nasa_tlx_physical: p,
+        nasa_tlx_temporal: t,
+        nasa_tlx_performance: pf,
+        nasa_tlx_effort: e,
+        nasa_tlx_frustration: fr,
+        nasa_tlx_raw_mean: rawMean,
+        submitted_at_iso: new Date().toISOString()
+      };
+
+      // Attach Block NASA-TLX columns onto all saved trial rows belonging to this block
+      Object.values(triageResponses).forEach(row => {
+        if (row.cohort === cohortId && row.block_number === blockNum) {
+          Object.assign(row, {
+            nasa_tlx_mental: m,
+            nasa_tlx_physical: p,
+            nasa_tlx_temporal: t,
+            nasa_tlx_performance: pf,
+            nasa_tlx_effort: e,
+            nasa_tlx_frustration: fr,
+            nasa_tlx_raw_mean: rawMean
+          });
+        }
+      });
+
+      pendingTlxContext = null;
+      document.getElementById('nasaTlxModal').style.display = 'none';
+      renderAllCohorts();
+    });
+
+    function syncAssignmentAndSurvey() {
+      const rawVal = document.getElementById('participantIdSelect').value;
+      const info = resolveParticipantAssignment(rawVal);
+
+      const roleChip = document.getElementById('roleStatusChip');
+      const cohortChip = document.getElementById('cohortStatusChip');
+      const unlockBtn = document.getElementById('btnUnlockAssignedCohort');
+      const titleEl = document.getElementById('surveyRoleTitle');
+      const btnEl = document.getElementById('btnDynamicSurvey');
+      const labelEl = document.getElementById('surveyBtnLabel');
+      const previewEl = document.getElementById('surveyParamPreview');
+      const tlx1Pill = document.getElementById('tlxStatusBlock1');
+      const tlx2Pill = document.getElementById('tlxStatusBlock2');
+
+      if (!info) {
+        roleChip.className = 'role-chip';
+        roleChip.textContent = '';
+        cohortChip.className = 'role-chip';
+        cohortChip.textContent = '';
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = 'Next →';
+        tlx1Pill.className = 'tlx-pill';
+        tlx1Pill.textContent = 'Block 1 NASA-TLX: Pending';
+        tlx2Pill.className = 'tlx-pill';
+        tlx2Pill.textContent = 'Block 2 NASA-TLX: Pending';
+
+        titleEl.className = 'survey-role-title';
+        titleEl.textContent = '';
+        btnEl.className = 'survey-btn disabled-survey';
+        btnEl.href = '#';
+        labelEl.textContent = 'Exit survey locked';
+        previewEl.innerHTML =
+          'Embedded Qualtrics Metadata: <code>ParticipantID=UNSPECIFIED</code> &bull; <code>Cohort=NONE</code> &bull; <code>Role=UNASSIGNED</code>';
+        return;
+      }
+
+      roleChip.className = `role-chip ${info.isStudent ? 'student' : 'analyst'}`;
+      roleChip.textContent = `${info.roleDisplay}`;
+
+      const isAlreadyUnlocked = unlockedCohortId === info.cohortId;
+      cohortChip.className = 'role-chip cohort-pill';
+      cohortChip.textContent = `Cohort ${info.cohortIndex} · ${isAlreadyUnlocked ? 'Access granted' : 'Passkey required'}`;
+
+      unlockBtn.disabled = isAlreadyUnlocked;
+      document.getElementById("step1").className = isAlreadyUnlocked ? "done" : "current";
+      document.getElementById("step2").className = isAlreadyUnlocked ? "current" : "";
+      document.getElementById("step3").className = "";
+      unlockBtn.textContent = isAlreadyUnlocked
+        ? `Access granted`
+        : `Next →`;
+
+      const tlx1 = blockTlxResponses[`${info.cohortId}__block_1`];
+      const tlx2 = blockTlxResponses[`${info.cohortId}__block_2`];
+
+      tlx1Pill.className = `tlx-pill ${tlx1 ? 'done' : ''}`;
+      tlx1Pill.textContent = tlx1
+        ? `Block 1 workload: Saved`
+        : 'Block 1 workload: Pending';
+
+      tlx2Pill.className = `tlx-pill ${tlx2 ? 'done' : ''}`;
+      tlx2Pill.textContent = tlx2
+        ? `Block 2 workload: Saved`
+        : 'Block 2 workload: Pending';
+
+      const cohortSeq = getCohortTrialSequence(info.cohortId);
+      const totalRequired = cohortSeq.length;
+      const completedInCohort = cohortSeq.filter(x => x.isDone).length;
+      const bothTlxDone = Boolean(tlx1 && tlx2);
+      const allAssessmentsDone = isAlreadyUnlocked && totalRequired === 12 && completedInCohort === totalRequired && bothTlxDone;
+
+      const allCompletedRows = cohortSeq.filter(x => x.isDone).map(x => triageResponses[x.key]);
+      const primaryRows = allCompletedRows.filter(r => r.is_primary_scenario_trial === 1);
+
+      const escalatedCount = allCompletedRows.filter(r => r.triage_verdict === 'THREAT').length;
+      const dismissedCount = allCompletedRows.filter(r => r.triage_verdict === 'BENIGN').length;
+      const preferNotCount = allCompletedRows.filter(r => r.triage_verdict === 'PREFER_NOT_TO_ANSWER').length;
+
+      const meanPrimaryTriageSec = primaryRows.length > 0
+        ? (primaryRows.reduce((sum, r) => sum + Number(r.total_triage_time_sec || 0), 0) / primaryRows.length).toFixed(2)
+        : '0.00';
+
+      const tlxDesignA = [tlx1, tlx2].find(x => x && x.design_condition === 'Design_A');
+      const tlxDesignB = [tlx1, tlx2].find(x => x && x.design_condition === 'Design_B');
+
+      const baseUrl = info.isStudent ? SURVEY_URLS.STUDENT : SURVEY_URLS.ANALYST;
+      const urlObj = new URL(baseUrl);
+      urlObj.searchParams.set('Phase', 'TESTING');
+      urlObj.searchParams.set('ParticipantID', info.compositeId);
+      urlObj.searchParams.set('GlobalParticipantNumber', String(info.globalId));
+      urlObj.searchParams.set('WithinCohortSlot', String(info.withinCohortSlot));
+      urlObj.searchParams.set('Cohort', info.cohortId);
+      urlObj.searchParams.set('Role', info.roleCode);
+      urlObj.searchParams.set('BlockOrder', info.blockOrder);
+      urlObj.searchParams.set('ConditionOrder', info.orderCode);
+      urlObj.searchParams.set('TrialsCompleted', String(completedInCohort));
+      urlObj.searchParams.set('TotalTrialsRequired', String(totalRequired));
+      urlObj.searchParams.set('PrimaryTrialsCompleted', String(primaryRows.length));
+      urlObj.searchParams.set('EscalatedCount', String(escalatedCount));
+      urlObj.searchParams.set('DismissedCount', String(dismissedCount));
+      urlObj.searchParams.set('PreferNotCount', String(preferNotCount));
+      urlObj.searchParams.set('MeanTriageTimeSec', String(meanPrimaryTriageSec));
+      if (tlxDesignA) urlObj.searchParams.set('TlxDesignA', String(tlxDesignA.nasa_tlx_raw_mean));
+      if (tlxDesignB) urlObj.searchParams.set('TlxDesignB', String(tlxDesignB.nasa_tlx_raw_mean));
+
+      titleEl.className = `survey-role-title ${info.isStudent ? 'student-theme' : 'analyst-theme'}`;
+      titleEl.textContent = info.isStudent
+        ? `University Student / Staff Exit Survey (${info.paddedId})`
+        : `Professional SOC Analyst Exit Survey (${info.paddedId})`;
+
+      if (allAssessmentsDone) {
+        document.getElementById("step2").className = "done";
+        document.getElementById("step3").className = "current";
+        btnEl.className = 'survey-btn';
+        btnEl.href = urlObj.toString();
+        labelEl.textContent = info.isStudent
+          ? `Open exit survey →`
+          : `Open exit survey →`;
+      } else {
+        btnEl.className = 'survey-btn disabled-survey';
+        btnEl.href = '#';
+        labelEl.textContent = !isAlreadyUnlocked
+          ? `Exit survey locked`
+          : `Exit survey locked`;
+      }
+
+      previewEl.innerHTML =
+        `Progress: <strong>${completedInCohort} / ${totalRequired}</strong> (Primary S1–S4: <strong>${primaryRows.length}/10</strong>) &bull; ` +
+        `<code>ParticipantID=${info.compositeId}</code> &bull; <code>Cohort=${info.cohortId}</code> &bull; <code>BlockOrder=${info.blockOrder}</code>`;
+    }
+
+    function triggerCohortUnlockFlow(targetCohortId) {
+      if (!targetCohortId) return;
+      if (unlockedCohortId === targetCohortId) {
+        showOnlyCohort(targetCohortId);
+        return;
+      }
+      pendingCohortId = targetCohortId;
+      document.getElementById('passkeyModalDesc').textContent =
+        `Please enter the 5-digit passkey assigned to ${COHORT_MATRIX[targetCohortId].title}.`;
+      const pField = document.getElementById("passkeyField");
+      document.getElementById("passkeyError").hidden = true;
+      pField.value = '';
+      pField.classList.remove('error-shake');
+      document.getElementById('passkeyModal').style.display = 'flex';
+      pField.focus();
+    }
+
+    function showOnlyCohort(targetCohortId) {
+      document.querySelectorAll('.cohort-group-block').forEach(group => {
+        if (group.id === targetCohortId) {
+          group.classList.add('visible');
+        } else {
+          group.classList.remove('visible');
+        }
+      });
+    }
+
+    async function initManifest() {
+      const statusEl = document.getElementById('manifestStatus');
+      try {
+        const res = await fetch('./data/testing_manifest.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        manifestTrials = (data.trials || [])
+          .filter(t => {
+            const cert = String(t.cert_id || '').toUpperCase();
+            if (cert === BENIGN_CHECK_CERT_ID) return true;
+            const allowedDates = ALLOWED_TESTING_DATES[cert];
+            return !allowedDates || allowedDates.includes(t.date);
+          })
+          .map(t => ({
+            ...t,
+            imgA: resolvePlotPath(t, 'design_A_path', 'design_A_zscore', 'DesignA_Zscore'),
+            imgB: resolvePlotPath(t, 'design_B_path', 'design_B_shap', 'DesignB_SHAP')
+          }));
+
+        const activeCount = Object.values(COHORT_MATRIX['cohort-1'].slots)
+          .reduce((acc, s) => acc + getTrialsForUser(s.cert_id, Boolean(s.isBenignCheck)).length, 0);
+
+        manifestState = activeCount === 12 ? "ready" : "incomplete";
+        statusEl.textContent = activeCount === 12 ? "Study data ready · 12 alerts" : `Study data incomplete (${activeCount}/12 alerts). Contact the research team.`;
+        renderAllCohorts();
+      } catch (err) {
+        manifestState = "error";
+        statusEl.style.color = '#ef4444';
+        statusEl.textContent = `Study data unavailable. Open this page on the study website with its original data folder. (${err.message})`;
+        renderAllCohorts();
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function renderAllCohorts() {
+      Object.entries(COHORT_MATRIX).forEach(([cohortId, cfg]) => {
+        const container = document.getElementById(cohortId);
+        const seq = getCohortTrialSequence(cohortId);
+        const completed = seq.filter(x => x.isDone).length;
+        const idx = seq.findIndex(x => !x.isDone);
+        const next = seq[idx];
+        const designName = item => getEffectiveDesign(item.slot, item.trial) === 'A' ? 'Design A · Z-score' : 'Design B · SHAP';
+        const valid = seq.length === 12;
+        let card = `<p class="muted" role="status">${manifestState === "loading" ? "Loading study data…" : "Study data is unavailable or incomplete. Open the portal on the study website with its original data folder."}</p>`;
+        if (valid && next) {
+          card = `<div class="next-task"><div><div class="section-kicker">Next alert · ${idx+1} of ${seq.length}</div><h3>${escapeHtml(getAnonUserLabel(next.slot.cert_id))} · Alert ${next.tIdx+1}</h3><p>${escapeHtml(next.trial.day_of_week || 'Day '+(next.tIdx+1))} · ${designName(next)}</p></div><button type="button" class="dashboard-btn next" data-cohort="${cohortId}" data-slot="${next.sIdx}" data-trial-id="${escapeHtml(next.trial.trial_id)}">Review alert →</button></div>`;
+        } else if (valid) card = '<div class="next-task"><div><h3>All alerts reviewed</h3><p>Complete the exit survey in Step 3.</p></div></div>';
+        const queue = seq.map((item,i)=>`<div class="queue-row"><span class="queue-user">${i+1}. ${escapeHtml(getAnonUserLabel(item.slot.cert_id))} · Alert ${item.tIdx+1}</span><span class="queue-day muted">${escapeHtml(item.trial.day_of_week || 'Day '+(item.tIdx+1))} · ${designName(item)}</span><span class="state ${item.isDone?'done':i===idx?'current':''}">${item.isDone?'Saved':i===idx?'Next':'Upcoming'}</span></div>`).join('');
+        container.innerHTML = `<div class="section-kicker">Step 2</div><div class="progress-head"><h2>Review alerts</h2><span class="progress-count">${completed} / 12 saved</span></div><div class="progress-track" role="progressbar" aria-label="Alerts saved" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${completed}"><div class="progress-fill" style="width:${completed/12*100}%"></div></div>${card}<details class="queue"><summary>View alert sequence (${seq.length})</summary>${queue}</details>`;
+      });
+      bindDynamicEvents();
+      syncAssignmentAndSurvey();
+    }
+
+    function bindDynamicEvents() {
+      document.querySelectorAll('.dashboard-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          if (this.disabled) return;
+          const cohortId = this.getAttribute('data-cohort');
+          const slotIdx = parseInt(this.getAttribute('data-slot'), 10);
+          const trialId = this.getAttribute('data-trial-id');
+          if (cohortId !== unlockedCohortId) { alert('Please unlock your assigned study first.'); return; }
+          const next = getCohortTrialSequence(cohortId).find(x => !x.isDone);
+          if (!next || next.sIdx !== slotIdx || String(next.trial.trial_id) !== trialId) {
+            alert('This alert is not available. The alert list will be refreshed.');
+            renderAllCohorts(); return;
+          }
+          const {slot, trial} = next;
+
+          const key = `${cohortId}__${slot.cert_id}__${slot.design}__${trial.trial_id}`;
+          if (triageResponses[key]) return;
+
+          sessionSequenceCounter += 1;
+          activeTrialContext = { cohortId, slotIdx, slot, trial };
+
+          trialTelemetry = {
+            trial_order: sessionSequenceCounter,
+            case_load_ts: performance.now(),
+            first_interaction_ts: null,
+            verdict_changes: 0,
+            max_scroll_depth_pct: 100,
+            chart_interaction_count: 0,
+            chart_dwell_ms: 0,
+            chart_hover_enter_ts: null,
+            playbook_opened_count: 0,
+            confusion_matrix_opened_count: 0,
+            beeswarm_opened_count: 0,
+            ai_helper_opened_count: 0,
+            ai_queries_count: 0
+          };
+
+          // Playbook and reference panels start hidden on every new trial
+          setLeftPanelMode('none');
+
+          const effectiveDesign = getEffectiveDesign(slot, trial);
+          const isA = effectiveDesign === 'A';
+          const anonLabel = getAnonUserLabel(slot.cert_id);
+          const scoreVal = Number(trial.anomaly_score);
+          const threshVal = Number(trial.threshold);
+          const flagged = scoreVal >= threshVal;
+
+          const dayDisplay = trial.day_of_week || 'Weekday';
+          document.getElementById('triageModalTitle').textContent = `Alert ${getCohortTrialSequence(cohortId).findIndex(x=>x.key===key)+1} / 12 · ${anonLabel} · ${dayDisplay}`;
+
+          const badge = document.getElementById('triageDesignBadge');
+          badge.textContent = isA
+            ? 'Design A — Z-Score Deviation'
+            : 'Design B — SHAP Waterfall';
+
+
+          const guideBar = document.getElementById('designGuideBar');
+          const stripEl = document.getElementById('scoreStripContainer');
+          const resolvedFx = resolveShapBoundValue(trial, ['shap_output_value'], ['f_x', 'fx', 'shap_fx']);
+          const resolvedEfx = resolveShapBoundValue(trial, ['shap_expected_value'], ['base_value', 'expected_value', 'efx']);
+
+          if (isA) {
+            guideBar.className = 'design-guide-bar';
+            guideBar.innerHTML =
+              '<strong>Z-Score Criteria:</strong> <span style="color:#ef4444;">Red (&ge;2.0&sigma;)</span> = strong spike above 96-day baseline; <span style="color:#f59e0b;">Orange (0 to +2.0&sigma;)</span> = mild elevation; <span style="color:#2563eb;">Blue (&le;0&sigma;)</span> = normal/below baseline.';
+            stripEl.innerHTML = `
+              <div><span>Reconstruction Score</span><strong>${scoreVal.toFixed(6)}</strong></div>
+              <div><span>Baseline Cutoff (MAD &tau;)</span><strong>${threshVal.toFixed(6)}</strong></div>
+              <div><span>Cutoff Status</span><strong style="color:${flagged ? '#d97706' : '#059669'};">${flagged ? 'Above (+' + (scoreVal - threshVal).toFixed(5) + ')' : 'Within Cutoff'}</strong></div>
+            `;
+          } else {
+            guideBar.className = 'design-guide-bar theme-b';
+            guideBar.innerHTML =
+              '<strong>SHAP Rule &mdash; <code>f(x) = E[f(X)] + &Sigma; &phi;<sub>j</sub></code>:</strong> Start at baseline <code>E[f(X)]</code> (bottom) and sum arrows to reach threat probability <code>f(x)</code> (top). <span style="color:#ef4444;">Red (+&phi;)</span> &rarr; <em>Threat</em>; <span style="color:#2563eb;">Blue (&minus;&phi;)</span> &rarr; <em>Benign</em> (<code>f(x) &ge; 0.50</code> = flagged).';
+
+            const fxText = typeof resolvedFx === 'number' ? resolvedFx.toFixed(3) : 'See Top f(x)';
+            const efxText = typeof resolvedEfx === 'number' ? resolvedEfx.toFixed(3) : 'See Base E[f(X)]';
+            stripEl.innerHTML = `
+              <div><span>SHAP Output f(x)</span><strong style="color:#e11d48;">${fxText}</strong></div>
+              <div><span>Baseline E[f(X)]</span><strong style="color:#2563eb;">${efxText}</strong></div>
+              <div><span>AE Score / Cutoff (&tau;)</span><strong style="color:${flagged ? '#d97706' : '#059669'};">${scoreVal.toFixed(4)} / ${threshVal.toFixed(4)}</strong></div>
+            `;
+          }
+
+          const primarySrc = isA ? trial.imgA : trial.imgB;
+
+          const imgEl = document.getElementById('triageTargetImg');
+          const saveBtn = document.getElementById('btnSaveTriage');
+          const plotError = document.getElementById('plotError');
+          saveBtn.disabled = true;
+          imgEl.style.display = 'block';
+          plotError.hidden = true;
+          imgEl.onerror = () => {
+            imgEl.style.display = 'none';
+            plotError.hidden = false;
+            saveBtn.disabled = true;
+          };
+          imgEl.onload = () => { saveBtn.disabled = false; applyZoom(100); };
+          imgEl.src = primarySrc;
+
+          document.querySelectorAll('input[name="decision"]').forEach(r => r.checked = false);
+          document.getElementById('primaryCue').value = '';
+          document.querySelectorAll('input[name="secondaryCue"]').forEach(cb => cb.checked = false);
+          syncSecondaryExclusions();
+          document.getElementById('scenarioHypothesis').value = '';
+          setConfidenceSelection('');
+          document.querySelectorAll('input[name="helpfulness"]').forEach(r => r.checked = false);
+          document.getElementById('triageValidationMsg').style.display = 'none';
+
+          document.getElementById('triageModal').style.display = 'flex';
+          document.querySelector('.form-fields-stack').scrollTop = 0;
+        });
+      });
+    }
+
+    document.getElementById('btnShowPlaybookLeft').addEventListener('click', () => {
+      markFirstInteraction();
+      if (activeLeftRefMode === 'playbook') {
+        setLeftPanelMode('none');
+      } else {
+        trialTelemetry.playbook_opened_count += 1;
+        setLeftPanelMode('playbook');
+      }
+    });
+
+    document.getElementById('btnHidePlaybookBox').addEventListener('click', () => {
+      markFirstInteraction();
+      setLeftPanelMode('none');
+    });
+
+    document.getElementById('btnHideLeftPanel').addEventListener('click', () => {
+      markFirstInteraction();
+      setLeftPanelMode('none');
+    });
+
+    document.getElementById('btnModalConfusionMatrix').addEventListener('click', function () {
+      markFirstInteraction();
+      trialTelemetry.chart_interaction_count += 1;
+      if (activeLeftRefMode === 'cm') {
+        setLeftPanelMode('none');
+      } else {
+        trialTelemetry.confusion_matrix_opened_count += 1;
+        setLeftPanelMode('cm');
+      }
+    });
+
+    document.getElementById('btnModalBeeswarm').addEventListener('click', function () {
+      markFirstInteraction();
+      trialTelemetry.chart_interaction_count += 1;
+      if (activeLeftRefMode === 'bs') {
+        setLeftPanelMode('none');
+      } else {
+        trialTelemetry.beeswarm_opened_count += 1;
+        setLeftPanelMode('bs');
+      }
+    });
+
+    document.getElementById('btnExpandLeftRef').addEventListener('click', () => {
+      const refImg = document.getElementById('leftRefPlotImg');
+      const loadedSrc = refImg.getAttribute('data-loaded-src') || refImg.src;
+      const title = document.getElementById('leftRefPlotTitle').textContent;
+      if (loadedSrc && refImg.style.display !== 'none') {
+        openLightboxPlot(loadedSrc, title);
+      }
+    });
+
+    const triageViewport = document.getElementById('triageImgViewport');
+    triageViewport.addEventListener('scroll', () => { markFirstInteraction(); updateScrollDepth(); });
+    triageViewport.addEventListener('mouseenter', () => { trialTelemetry.chart_hover_enter_ts = performance.now(); });
+    triageViewport.addEventListener('mouseleave', () => { flushChartDwell(); });
+    triageViewport.addEventListener('click', () => { markFirstInteraction(); trialTelemetry.chart_interaction_count += 1; });
+
+    document.getElementById('triageModal').addEventListener('change', (e) => {
+      markFirstInteraction();
+      if (e.target && (e.target.name === 'decision' || e.target.id === 'scenarioHypothesis')) {
+        trialTelemetry.verdict_changes += 1;
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flushChartDwell(); });
+    document.getElementById('primaryCue').addEventListener('change', syncSecondaryExclusions);
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => { markFirstInteraction(); trialTelemetry.chart_interaction_count += 1; applyZoom(currentZoomPct + 25); });
+    document.getElementById('btnZoomOut').addEventListener('click', () => { markFirstInteraction(); trialTelemetry.chart_interaction_count += 1; applyZoom(currentZoomPct - 25); });
+    document.getElementById('btnZoomReset').addEventListener('click', () => { markFirstInteraction(); trialTelemetry.chart_interaction_count += 1; applyZoom(100); });
+    document.getElementById('triageTargetImg').addEventListener('click', () => { applyZoom(currentZoomPct === 100 ? 145 : 100); });
+    document.getElementById('btnFullLightbox').addEventListener('click', () => {
+      markFirstInteraction();
+      trialTelemetry.chart_interaction_count += 1;
+      openLightboxPlot(document.getElementById('triageTargetImg').src, document.getElementById('triageModalTitle').textContent);
+    });
+
+    document.getElementById('btnSaveTriage').addEventListener('click', () => {
+      if (!activeTrialContext) return;
+      const decision = document.querySelector('input[name="decision"]:checked')?.value;
+      const primaryCue = document.getElementById('primaryCue').value;
+      const secondaryCues = Array.from(document.querySelectorAll('input[name="secondaryCue"]:checked')).map(cb => cb.value);
+      const scenHyp = document.getElementById('scenarioHypothesis').value;
+      const confSkip = selectedConfidenceVal === 'prefer_not_to_answer';
+      const confidencePct = selectedConfidenceVal;
+      const helpfulness = document.querySelector('input[name="helpfulness"]:checked')?.value;
+
+      if (!decision || !primaryCue || !scenHyp || !confidencePct || !helpfulness) {
+        const missing = [!decision && 1, !primaryCue && 2, !scenHyp && 4, !confidencePct && 5, !helpfulness && 6].filter(Boolean);
+        const msg = document.getElementById('triageValidationMsg');
+        msg.textContent = 'Please answer question' + (missing.length === 1 ? ' ' : 's ') + missing.join(', ') + ' before continuing.';
+        msg.style.display = 'block';
+        document.querySelector(`.q-card[data-q="${missing[0]}"]`)?.scrollIntoView({block:'nearest', behavior:'smooth'});
+        return;
+      }
+
+      flushChartDwell();
+      updateScrollDepth();
+
+      const submitTs = performance.now();
+      const totalTriageSec = Number(((submitTs - trialTelemetry.case_load_ts) / 1000).toFixed(3));
+      const ttfiSec = trialTelemetry.first_interaction_ts !== null
+        ? Number(((trialTelemetry.first_interaction_ts - trialTelemetry.case_load_ts) / 1000).toFixed(3))
+        : totalTriageSec;
+      const dwellSec = Number((trialTelemetry.chart_dwell_ms / 1000).toFixed(3));
+      const confidence5Pt = confSkip
+        ? 'prefer_not_to_answer'
+        : Math.min(5, Math.max(1, Math.floor(Number(confidencePct) / 20) + (Number(confidencePct) === 100 ? 0 : 1)));
+
+      const { cohortId, slotIdx, slot, trial } = activeTrialContext;
+      const info = resolveParticipantAssignment(document.getElementById('participantIdSelect').value);
+      const key = `${cohortId}__${slot.cert_id}__${slot.design}__${trial.trial_id}`;
+      const isBenignCheck = isBenignTrialSlot(slot, trial);
+      const isPrimaryScenarioTrial = !isBenignCheck && ['S1', 'S2', 'S3', 'S4'].includes(String(trial.scenario || '').toUpperCase());
+      const effectiveDesign = getEffectiveDesign(slot, trial);
+      const anonCode = getAnonUserCode(slot.cert_id);
+      const blockNum = getPrimaryBlockNumberForSlot(cohortId, slotIdx);
+
+      triageResponses[key] = {
+        participant_id: info ? info.compositeId : 'UNSPECIFIED',
+        global_participant_num: info ? info.globalId : '',
+        within_cohort_slot: info ? info.withinCohortSlot : '',
+        participant_role: info ? info.roleCode : '',
+        cohort: cohortId,
+        block_order: info ? info.blockOrder : '',
+        block_number: blockNum || 'BENIGN_CHECK',
+        design_condition: effectiveDesign === 'A' ? 'Design_A' : 'Design_B',
+        trial_category: isBenignCheck ? 'BENIGN_CHECK' : 'PRIMARY_SCENARIO',
+        is_primary_scenario_trial: isPrimaryScenarioTrial ? 1 : 0,
+        case_id: trial.trial_id,
+        trial_order: trialTelemetry.trial_order,
+        anon_user_id: anonCode,
+        cert_id: anonCode,
+        date: 'HIDDEN',
+        day_of_week: trial.day_of_week || '',
+        ground_truth_scenario: trial.scenario,
+        ground_truth_type: trial.alert_type,
+        anomaly_score: trial.anomaly_score,
+        threshold: trial.threshold,
+        shap_output_fx: resolveShapBoundValue(trial, ['shap_output_value'], ['f_x', 'fx', 'shap_fx']),
+        shap_expected_efx: resolveShapBoundValue(trial, ['shap_expected_value'], ['base_value', 'expected_value', 'efx']),
+        time_to_first_interaction_sec: ttfiSec,
+        total_triage_time_sec: totalTriageSec,
+        triage_verdict: decision,
+        scenario_classification: scenHyp,
+        verdict_changes: trialTelemetry.verdict_changes,
+        scroll_depth_pct: trialTelemetry.max_scroll_depth_pct,
+        hover_or_click_count: trialTelemetry.chart_interaction_count,
+        dwell_time_on_chart_sec: dwellSec,
+        playbook_opened_count: trialTelemetry.playbook_opened_count,
+        confusion_matrix_opened_count: trialTelemetry.confusion_matrix_opened_count,
+        beeswarm_opened_count: trialTelemetry.beeswarm_opened_count,
+        ai_helper_opened_count: trialTelemetry.ai_helper_opened_count,
+        ai_queries_count: trialTelemetry.ai_queries_count,
+        primary_indicator: primaryCue,
+        secondary_indicators: secondaryCues.join(';'),
+        cited_top_features: [primaryCue, ...secondaryCues].filter(Boolean).join(';'),
+        decision_confidence_pct: confidencePct,
+        decision_confidence_5pt: confidence5Pt,
+        explanation_helpfulness: helpfulness,
+        nasa_tlx_mental: '',
+        nasa_tlx_physical: '',
+        nasa_tlx_temporal: '',
+        nasa_tlx_performance: '',
+        nasa_tlx_effort: '',
+        nasa_tlx_frustration: '',
+        nasa_tlx_raw_mean: '',
+        timestamp_iso: new Date().toISOString()
+      };
+
+      activeTrialContext = null;
+      document.getElementById('loggedCount').textContent = Object.keys(triageResponses).length;
+      document.getElementById('triageModal').style.display = 'none';
+      renderAllCohorts();
+
+      // Check if all trials in Block 1 (blockNum === 1) or Block 2 (blockNum === 2) are now complete;
+      // User 595 (BENIGN_CHECK, blockNum === null) does NOT trigger NASA-TLX.
+      if (blockNum === 1 || blockNum === 2) {
+        const updatedSeq = getCohortTrialSequence(cohortId);
+        const blockTrials = updatedSeq.filter(item => item.blockNum === blockNum);
+        const allBlockDone = blockTrials.length > 0 && blockTrials.every(item => item.isDone);
+        const tlxAlreadyDone = Boolean(blockTlxResponses[`${cohortId}__block_${blockNum}`]);
+        if (allBlockDone && !tlxAlreadyDone) {
+          openPostBlockNasaTlxModal(cohortId, blockNum, effectiveDesign);
+        }
+      }
+    });
+
+    document.getElementById('btnExportSession').addEventListener('click', () => {
+      const rows = Object.values(triageResponses);
+      if (!rows.length) {
+        alert('No alert triage decisions recorded yet.');
+        return;
+      }
+      const headers = Object.keys(rows[0]);
+      const csv = [
+        headers.join(','),
+        ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const info = resolveParticipantAssignment(document.getElementById('participantIdSelect').value);
+      a.href = url;
+      a.download = `${info ? info.compositeId : 'participant'}_triage_results.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('participantIdSelect').addEventListener('change', function () {
+      const info = resolveParticipantAssignment(this.value);
+      syncAssignmentAndSurvey();
+      if (info) {
+        if (unlockedCohortId && unlockedCohortId !== info.cohortId) {
+          unlockedCohortId = '';
+          showOnlyCohort('');
+          syncAssignmentAndSurvey();
+        }
+      }
+    });
+
+    document.getElementById('btnUnlockAssignedCohort').addEventListener('click', () => {
+      const info = resolveParticipantAssignment(document.getElementById('participantIdSelect').value);
+      if (info) triggerCohortUnlockFlow(info.cohortId);
+    });
+
+    document.getElementById('btnDynamicSurvey').addEventListener('click', function (e) {
+      syncAssignmentAndSurvey();
+      const info = resolveParticipantAssignment(document.getElementById('participantIdSelect').value);
+      if (!info) {
+        e.preventDefault();
+        alert('Please select your assigned Participant ID (P01–P40) in Step 1 first.');
+        document.getElementById('participantIdSelect').focus();
+        return;
+      }
+      const cohortSeq = getCohortTrialSequence(info.cohortId);
+      const completedInCohort = cohortSeq.filter(x => x.isDone).length;
+      const tlx1 = blockTlxResponses[`${info.cohortId}__block_1`];
+      const tlx2 = blockTlxResponses[`${info.cohortId}__block_2`];
+
+      if (unlockedCohortId !== info.cohortId || cohortSeq.length !== 12 || completedInCohort < cohortSeq.length) {
+        e.preventDefault();
+        alert(`Please complete all ${cohortSeq.length} alert assessments from left to right before opening the exit survey (${completedInCohort}/${cohortSeq.length} completed).`);
+        return;
+      }
+      if (!tlx1 || !tlx2) {
+        e.preventDefault();
+        const missingBlock = !tlx1 ? 1 : 2;
+        const missingSlotIdx = missingBlock === 1
+          ? COHORT_MATRIX[info.cohortId].slots.findIndex(s => !s.isBenignCheck)
+          : COHORT_MATRIX[info.cohortId].slots.map((s, i) => (!s.isBenignCheck ? i : -1)).filter(i => i !== -1)[2];
+        const designCode = COHORT_MATRIX[info.cohortId].slots[missingSlotIdx].design;
+        openPostBlockNasaTlxModal(info.cohortId, missingBlock, designCode);
+      }
+    });
+
+    const pModal = document.getElementById('passkeyModal');
+    const pField = document.getElementById('passkeyField');
+    const pCancel = document.getElementById('passkeyCancelBtn');
+    const pSubmit = document.getElementById('passkeySubmitBtn');
+
+    function verifyPasskey() {
+      const inputKey = pField.value.trim();
+      const correctKey = passkeyRegistry[pendingCohortId];
+      if (inputKey === correctKey) {
+        unlockedCohortId = pendingCohortId;
+        document.getElementById("participantIdSelect").disabled = true;
+        pModal.style.display = 'none';
+        renderAllCohorts();
+        showOnlyCohort(unlockedCohortId);
+        syncAssignmentAndSurvey();
+        document.getElementById(unlockedCohortId).scrollIntoView({block:"nearest", behavior:"smooth"});
+      } else {
+        document.getElementById("passkeyError").hidden = false;
+        pField.classList.remove("error-shake");
+        void pField.offsetWidth;
+        pField.classList.add('error-shake');
+        pField.value = '';
+        pField.focus();
+      }
+    }
+
+    pSubmit.addEventListener('click', verifyPasskey);
+    pField.addEventListener('keypress', (e) => { if (e.key === 'Enter') verifyPasskey(); });
+    pCancel.addEventListener('click', () => { pModal.style.display = 'none'; pendingCohortId = ''; });
+
+    document.getElementById('modalClose').addEventListener('click', () => {
+      document.getElementById('matrixModal').style.display = 'none';
+      document.getElementById('modalTargetImg').src = '';
+    });
+    document.getElementById('matrixModal').addEventListener('click', (e) => {
+      if (e.target.id === 'matrixModal') {
+        e.currentTarget.style.display = 'none';
+        document.getElementById('modalTargetImg').src = '';
+      }
+    });
+    document.getElementById('triageClose').addEventListener('click', () => {
+      flushChartDwell();
+      activeTrialContext = null;
+      document.getElementById('triageModal').style.display = 'none';
+    });
+
+    window.addEventListener('beforeunload', e => { if (Object.keys(triageResponses).length) { e.preventDefault(); e.returnValue = ''; } });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        applyThemePreference(localStorage.getItem('soc_testing_theme') !== 'dark');
+      } catch {}
+      populateParticipantDropdown();
+      renderAllCohorts();
+      initManifest();
+      syncAssignmentAndSurvey();
+    });
+  </script>
+</body>
+</html>
