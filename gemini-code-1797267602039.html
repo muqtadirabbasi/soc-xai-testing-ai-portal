@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOC Insider Threat Triage Console — Protocol #47244</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --safe: #10b981;
+      --safe-hover: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; }
+    .brand span { color: var(--accent); }
+    .status-pills { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .pill strong { color: var(--text); }
+    main { max-width: 1380px; margin: 1.5rem auto; padding: 0 1.25rem; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .hidden { display: none !important; }
+    h1, h2, h3 { margin-bottom: 0.6rem; }
+    p.sub { color: var(--muted); font-size: 0.93rem; margin-bottom: 1.25rem; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; font-weight: 600; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+    textarea { resize: vertical; min-height: 64px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: none;
+      border-radius: 7px;
+      padding: 0.72rem 1.25rem;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-threat { background: var(--danger); color: #fff; width: 100%; }
+    .btn-threat:hover { background: var(--danger-hover); }
+    .btn-benign { background: var(--safe); color: #fff; width: 100%; }
+    .btn-benign:hover { background: var(--safe-hover); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .triage-grid {
+      display: grid;
+      grid-template-columns: 1fr 375px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 1024px) { .triage-grid { grid-template-columns: 1fr; } }
+    .stimulus-box {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 0.6rem;
+      text-align: center;
+      border: 1px solid var(--border);
+      overflow: auto;
+      max-height: 78vh;
+    }
+    .stimulus-box img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 0.88rem; }
+    .meta-table td { padding: 0.42rem 0.25rem; border-bottom: 1px solid var(--border); }
+    .meta-table td:first-child { color: var(--muted); }
+    .meta-table td:last-child { text-align: right; font-weight: 600; font-family: ui-monospace, monospace; }
+
+    .score-badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .conf-group { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin-bottom: 1rem; }
+    .conf-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.45rem 0;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .conf-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    .decision-stack { display: flex; flex-direction: column; gap: 0.65rem; }
+
+    .tlx-row { margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+    .tlx-header { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.3rem; gap: 1rem; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .banner-note {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--safe);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.2rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">SOC Insider Threat Triage Console <span>| Protocol #47244</span></div>
+    <div class="status-pills">
+      <div class="pill">Participant ID: <strong id="hdr-pid">—</strong></div>
+      <div class="pill">Passkey Cohort: <strong id="hdr-passkey">—</strong></div>
+      <div class="pill">Active Stage: <strong id="hdr-stage">Intake</strong></div>
+      <div class="pill">Progress: <strong id="hdr-prog">0 / 10</strong></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. BLINDED COHORT INTAKE SCREEN -->
+    <section id="screen-intake" class="card">
+      <h1>SOC Alert Triage Session Login</h1>
+      <p class="sub">
+        Enter your assigned <strong>Participant ID</strong> and <strong>Cohort Passkey</strong> provided in Qualtrics.
+        You will complete two counterbalanced triage blocks (each followed by a brief workload rating), followed by a standalone verification scenario before returning to Qualtrics.
+      </p>
+
+      <div class="form-grid">
+        <div>
+          <label for="inp-pid">Participant Study ID (e.g., P01–P40) *</label>
+          <input type="text" id="inp-pid" placeholder="e.g., P01" required />
+        </div>
+        <div>
+          <label for="inp-passkey">Assigned Cohort Passkey *</label>
+          <input type="text" id="inp-passkey" placeholder="5-digit passkey (e.g., 12034)" maxlength="5" required />
+        </div>
+        <div>
+          <label for="inp-cohort">Analyst Experience Tier *</label>
+          <select id="inp-cohort">
+            <option value="Junior_Analyst">Junior Analyst (Student / Academic Proxy)</option>
+            <option value="Senior_Analyst">Senior Analyst (Industry SOC Professional)</option>
+          </select>
+        </div>
+        <div>
+          <label for="inp-exp">Cybersecurity / SOC Experience (Years)</label>
+          <input type="number" id="inp-exp" min="0" max="50" step="0.5" value="0" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="startStudy()">Start Block 1 Triage →</button>
+    </section>
+
+    <!-- 2. TRIAGE WORKSPACE (BLOCK 1, BLOCK 2, & STANDALONE S5) -->
+    <section id="screen-triage" class="hidden">
+      <div class="triage-grid">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+            <h3 id="trial-title">Alert Review</h3>
+            <span class="pill" id="trial-timer">Elapsed: 0.0s</span>
+          </div>
+          <div class="stimulus-box">
+            <img id="stimulus-img" src="" alt="Explanation Visualization" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Alert Telemetry & Case Closure</h3>
+          <div class="score-badge" id="interface-guide">
+            Inspect the explanation plot on the left and select the appropriate operational case closure action below.
+          </div>
+
+          <table class="meta-table">
+            <tr><td>Monitored Employee</td><td id="meta-user">—</td></tr>
+            <tr><td>Activity Date</td><td id="meta-date">—</td></tr>
+            <tr><td>Anomaly Score</td><td id="meta-score">—</td></tr>
+            <tr><td>Baseline Cutoff</td><td id="meta-thresh">—</td></tr>
+            <tr><td>Severity Ratio</td><td id="meta-ratio">—</td></tr>
+          </table>
+
+          <label>Decision Confidence (1 = Guessing, 5 = Certain)</label>
+          <div class="conf-group">
+            <button type="button" class="conf-btn" data-val="1" onclick="setConfidence(1)">1</button>
+            <button type="button" class="conf-btn" data-val="2" onclick="setConfidence(2)">2</button>
+            <button type="button" class="conf-btn active" data-val="3" onclick="setConfidence(3)">3</button>
+            <button type="button" class="conf-btn" data-val="4" onclick="setConfidence(4)">4</button>
+            <button type="button" class="conf-btn" data-val="5" onclick="setConfidence(5)">5</button>
+          </div>
+
+          <div style="margin-bottom:1rem;">
+            <label for="inp-notes">Key Behavioral Indicator / Analyst Note (Optional)</label>
+            <textarea id="inp-notes" placeholder="Note the primary feature(s) supporting your decision..."></textarea>
+          </div>
+
+          <!-- Exact Operational Dropdown / Action Labels Approved in Protocol #47244 Amendment 6 -->
+          <div class="decision-stack">
+            <button class="btn btn-threat" onclick="submitDecision('THREAT')">Confirm Threat</button>
+            <button class="btn btn-benign" onclick="submitDecision('BENIGN')">Dismiss Alarm</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. POST-BLOCK NASA-TLX WORKLOAD ASSESSMENT (RUNS AFTER BLOCK 1 & BLOCK 2 ONLY) -->
+    <section id="screen-tlx" class="card hidden">
+      <h2 id="tlx-title">Block Workload Assessment (NASA-TLX)</h2>
+      <p class="sub" id="tlx-sub">
+        Rate your subjective workload during the alert triage block you just completed (0 = Very Low, 100 = Very High).
+      </p>
+
+      <div class="tlx-row">
+        <div class="tlx-header"><span><strong>1. Mental Demand:</strong> How mentally demanding was evaluating the alerts in this block?</span><span id="val-mental">50</span></div>
+        <input type="range" id="tlx-mental" min="0" max="100" step="5" value="50" oninput="document.getElementById('val-mental').textContent=this.value" />
+      </div>
+      <div class="tlx-row">
+        <div class="tlx-header"><span><strong>2. Physical Demand:</strong> How physically demanding was interacting with the display?</span><span id="val-physical">20</span></div>
+        <input type="range" id="tlx-physical" min="0" max="100" step="5" value="20" oninput="document.getElementById('val-physical').textContent=this.value" />
+      </div>
+      <div class="tlx-row">
+        <div class="tlx-header"><span><strong>3. Temporal Demand:</strong> How hurried or rushed was the pace of this block?</span><span id="val-temporal">50</span></div>
+        <input type="range" id="tlx-temporal" min="0" max="100" step="5" value="50" oninput="document.getElementById('val-temporal').textContent=this.value" />
+      </div>
+      <div class="tlx-row">
+        <div class="tlx-header"><span><strong>4. Performance (Failure):</strong> How unsuccessful were you in accomplishing the task? (0 = Perfect, 100 = Failure)</span><span id="val-perf">50</span></div>
+        <input type="range" id="tlx-perf" min="0" max="100" step="5" value="50" oninput="document.getElementById('val-perf').textContent=this.value" />
+      </div>
+      <div class="tlx-row">
+        <div class="tlx-header"><span><strong>5. Effort:</strong> How hard did you have to work to achieve your level of performance?</span><span id="val-effort">50</span></div>
+        <input type="range" id="tlx-effort" min="0" max="100" step="5" value="50" oninput="document.getElementById('val-effort').textContent=this.value" />
+      </div>
+      <div class="tlx-row">
+        <div class="tlx-header"><span><strong>6. Frustration:</strong> How insecure, discouraged, irritated, or stressed did you feel?</span><span id="val-frust">50</span></div>
+        <input type="range" id="tlx-frust" min="0" max="100" step="5" value="50" oninput="document.getElementById('val-frust').textContent=this.value" />
+      </div>
+
+      <button class="btn btn-primary" id="tlx-continue-btn" onclick="submitBlockTlx()">Save Workload Rating & Continue →</button>
+    </section>
+
+    <!-- 4. STANDALONE S5 INTRO TRANSITION (AFTER BLOCK 2 NASA-TLX) -->
+    <section id="screen-s5-intro" class="card hidden">
+      <h2>Primary Crossover Blocks Complete — Final Verification Scenario</h2>
+      <p class="sub">
+        You have completed both counterbalanced scenario blocks and workload ratings. Next, you will review a final standalone operational monitoring scenario before proceeding to the Qualtrics System Usability Scale (SUS) exit survey.
+      </p>
+      <button class="btn btn-primary" onclick="startStandaloneS5()">Begin Final Verification Scenario →</button>
+    </section>
+
+    <!-- 5. COMPLETION & HANDOFF TO QUALTRICS EXIT SURVEY (SUS) -->
+    <section id="screen-complete" class="card hidden">
+      <h2>Triage Session Complete — Proceed to Qualtrics Exit Survey</h2>
+      <div class="banner-note" id="complete-summary">
+        All triage decisions and block NASA-TLX workload ratings have been recorded.
+      </div>
+      <p class="sub">
+        Please click the button below to complete the final <strong>10-question System Usability Scale (SUS)</strong> survey and remuneration details in Qualtrics. You may also download a backup copy of your session data files below.
+      </p>
+
+      <div style="display:flex; gap:0.85rem; flex-wrap:wrap; margin-bottom:1.25rem;">
+        <a id="qualtrics-exit-link" href="#" target="_blank" rel="noopener" class="btn btn-primary">
+          Open Final Qualtrics Exit Survey (SUS) →
+        </a>
+        <button class="btn btn-outline" onclick="downloadTrialCSV()">Download Trial Telemetry (CSV)</button>
+        <button class="btn btn-outline" onclick="downloadSessionJSON()">Download Full Session + NASA-TLX (JSON)</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="trials_manifest.js"></script>
+  <script>
+    const state = {
+      participantId: "",
+      passkey: "",
+      cohortConfig: null,
+      analystTier: "",
+      experienceYears: 0,
+      stage: "intake", // "block1" | "block2" | "s5"
+      queue: [],
+      currentIndex: 0,
+      totalTrialsCompleted: 0,
+      confidence: 3,
+      trialStartMs: 0,
+      timerHandle: null,
+      trialRecords: [],
+      tlxRecords: [],
+      startedAtIso: null,
+      completedAtIso: null
+    };
+
+    // Pre-fill ?pid=...&passkey=... if passed directly from Qualtrics intake redirect
+    (function initQueryParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("pid")) document.getElementById("inp-pid").value = params.get("pid").trim();
+      if (params.get("passkey")) document.getElementById("inp-passkey").value = params.get("passkey").trim();
+    })();
+
+    function showScreen(id) {
+      ["screen-intake", "screen-triage", "screen-tlx", "screen-s5-intro", "screen-complete"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function buildBlockQueue(scenarioCodes, designCondition) {
+      const items = [];
+      scenarioCodes.forEach(sc => {
+        const pair = STUDY_MANIFEST.scenarios[sc] || [];
+        pair.forEach(trial => {
+          items.push({ ...trial, assigned_condition: designCondition });
+        });
+      });
+      return items;
+    }
+
+    function startStudy() {
+      const pid = document.getElementById("inp-pid").value.trim();
+      const passkey = document.getElementById("inp-passkey").value.trim();
+
+      if (!pid) {
+        alert("Please enter your Participant Study ID.");
+        return;
+      }
+      if (!STUDY_MANIFEST.passkey_cohorts[passkey]) {
+        alert("Invalid Cohort Passkey. Please enter one of the assigned 5-digit passkeys (12034, 21043, 34012, 43021).");
+        return;
+      }
+
+      state.participantId = pid;
+      state.passkey = passkey;
+      state.cohortConfig = STUDY_MANIFEST.passkey_cohorts[passkey];
+      state.analystTier = document.getElementById("inp-cohort").value;
+      state.experienceYears = parseFloat(document.getElementById("inp-exp").value) || 0;
+      state.startedAtIso = new Date().toISOString();
+
+      document.getElementById("hdr-pid").textContent = pid;
+      document.getElementById("hdr-passkey").textContent = passkey;
+
+      // Launch Block 1 (2 scenarios = 4 trials)
+      state.stage = "block1";
+      state.queue = buildBlockQueue(state.cohortConfig.block1_scenarios, state.cohortConfig.block1_cond);
+      state.currentIndex = 0;
+      loadTrial();
+    }
+
+    function startBlock2() {
+      state.stage = "block2";
+      state.queue = buildBlockQueue(state.cohortConfig.block2_scenarios, state.cohortConfig.block2_cond);
+      state.currentIndex = 0;
+      loadTrial();
+    }
+
+    function startStandaloneS5() {
+      state.stage = "s5";
+      const s5Cond = state.cohortConfig.s5_cond;
+      state.queue = STUDY_MANIFEST.standalone_s5_benign.map(t => ({
+        ...t,
+        assigned_condition: s5Cond
+      }));
+      state.currentIndex = 0;
+      loadTrial();
+    }
+
+    function setConfidence(val) {
+      state.confidence = val;
+      document.querySelectorAll(".conf-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.val) === val);
+      });
+    }
+
+    function loadTrial() {
+      const trial = state.queue[state.currentIndex];
+      const cond = trial.assigned_condition;
+      const totalPlanned = 10; // 4 (Block 1) + 4 (Block 2) + 2 (Standalone S5)
+
+      const stageLabel =
+        state.stage === "block1" ? `Block 1 (Interface ${cond})` :
+        state.stage === "block2" ? `Block 2 (Interface ${cond})` :
+        `Standalone S5 (Interface ${cond})`;
+
+      document.getElementById("hdr-stage").textContent = stageLabel;
+      document.getElementById("hdr-prog").textContent = `${state.totalTrialsCompleted + 1} / ${totalPlanned}`;
+      document.getElementById("trial-title").textContent =
+        `${stageLabel} — Alert ${state.currentIndex + 1} of ${state.queue.length}`;
+
+      document.getElementById("interface-guide").innerHTML =
+        cond === "A"
+          ? "<strong>Interface A (Baseline Z-Score Deviation):</strong> Bars show standardized deviations (&sigma;) from the employee's normal baseline."
+          : "<strong>Interface B (SHAP Feature Attribution):</strong> Waterfall bars show how each behavioral feature pushed the model toward Threat (+ red) or Benign (&minus; blue).";
+
+      document.getElementById("stimulus-img").src = cond === "A" ? trial.design_A_img : trial.design_B_img;
+      document.getElementById("meta-user").textContent = trial.cert_id;
+      document.getElementById("meta-date").textContent = `${trial.date} (${trial.day_of_week})`;
+      document.getElementById("meta-score").textContent = trial.anomaly_score.toFixed(5);
+      document.getElementById("meta-thresh").textContent = trial.threshold.toFixed(5);
+      document.getElementById("meta-ratio").textContent = `${(trial.anomaly_score / trial.threshold).toFixed(2)}×`;
+
+      setConfidence(3);
+      document.getElementById("inp-notes").value = "";
+      showScreen("screen-triage");
+
+      if (state.timerHandle) clearInterval(state.timerHandle);
+      state.trialStartMs = performance.now();
+      state.timerHandle = setInterval(() => {
+        const sec = ((performance.now() - state.trialStartMs) / 1000).toFixed(1);
+        document.getElementById("trial-timer").textContent = `Elapsed: ${sec}s`;
+      }, 100);
+    }
+
+    function submitDecision(decision) {
+      if (state.timerHandle) clearInterval(state.timerHandle);
+      const latencyMs = Math.round(performance.now() - state.trialStartMs);
+      const trial = state.queue[state.currentIndex];
+      const isCorrect = decision === trial.ground_truth;
+
+      state.trialRecords.push({
+        participant_id: state.participantId,
+        passkey: state.passkey,
+        counterbalance_order: state.cohortConfig.block1_cond + state.cohortConfig.block2_cond,
+        analyst_tier: state.analystTier,
+        experience_years: state.experienceYears,
+        stage: state.stage,
+        design_condition: trial.assigned_condition,
+        order_in_stage: state.currentIndex + 1,
+        trial_id: trial.trial_id,
+        scenario: trial.scenario,
+        cert_id: trial.cert_id,
+        date: trial.date,
+        ground_truth: trial.ground_truth,
+        alert_type: trial.alert_type,
+        analyst_decision: decision, // "THREAT" (Confirm Threat) | "BENIGN" (Dismiss Alarm)
+        is_correct: isCorrect ? 1 : 0,
+        decision_time_ms: latencyMs,
+        decision_time_sec: Number((latencyMs / 1000).toFixed(2)),
+        confidence_rating: state.confidence,
+        notes: document.getElementById("inp-notes").value.trim(),
+        timestamp_iso: new Date().toISOString()
+      });
+
+      state.totalTrialsCompleted += 1;
+      state.currentIndex += 1;
+      persistLocal();
+
+      if (state.currentIndex < state.queue.length) {
+        loadTrial();
+      } else if (state.stage === "block1") {
+        // Trigger NASA-TLX #1 immediately after Block 1
+        openBlockTlx(1, state.cohortConfig.block1_cond);
+      } else if (state.stage === "block2") {
+        // Trigger NASA-TLX #2 immediately after Block 2 (before Standalone S5)
+        openBlockTlx(2, state.cohortConfig.block2_cond);
+      } else {
+        // Standalone S5 finished -> Complete & hand off to Qualtrics SUS survey
+        finishAllStages();
+      }
+    }
+
+    function openBlockTlx(blockNum, cond) {
+      document.getElementById("hdr-stage").textContent = `Block ${blockNum} NASA-TLX`;
+      document.getElementById("tlx-title").textContent =
+        `Block ${blockNum} Workload Rating (NASA-TLX — Interface ${cond})`;
+      document.getElementById("tlx-sub").textContent =
+        `Rate your cognitive workload for the Block ${blockNum} alerts you just completed using Interface ${cond}.`;
+
+      const defaults = { mental: 50, physical: 20, temporal: 50, perf: 50, effort: 50, frust: 50 };
+      Object.entries(defaults).forEach(([k, v]) => {
+        document.getElementById(`tlx-${k}`).value = v;
+        document.getElementById(`val-${k}`).textContent = v;
+      });
+
+      showScreen("screen-tlx");
+    }
+
+    function submitBlockTlx() {
+      const blockNum = state.stage === "block1" ? 1 : 2;
+      const cond = blockNum === 1 ? state.cohortConfig.block1_cond : state.cohortConfig.block2_cond;
+
+      const m = Number(document.getElementById("tlx-mental").value);
+      const p = Number(document.getElementById("tlx-physical").value);
+      const t = Number(document.getElementById("tlx-temporal").value);
+      const pf = Number(document.getElementById("tlx-perf").value);
+      const e = Number(document.getElementById("tlx-effort").value);
+      const fr = Number(document.getElementById("tlx-frust").value);
+
+      state.tlxRecords.push({
+        participant_id: state.participantId,
+        passkey: state.passkey,
+        block: blockNum,
+        design_condition: cond,
+        tlx_mental: m,
+        tlx_physical: p,
+        tlx_temporal: t,
+        tlx_performance: pf,
+        tlx_effort: e,
+        tlx_frustration: fr,
+        raw_tlx_mean: Number(((m + p + t + pf + e + fr) / 6).toFixed(2)),
+        submitted_at_iso: new Date().toISOString()
+      });
+      persistLocal();
+
+      if (blockNum === 1) {
+        startBlock2();
+      } else {
+        // After Block 2 NASA-TLX, introduce Standalone Benign S5 (no 3rd NASA-TLX)
+        document.getElementById("hdr-stage").textContent = "Final Verification Intro";
+        showScreen("screen-s5-intro");
+      }
+    }
+
+    function finishAllStages() {
+      state.completedAtIso = new Date().toISOString();
+      persistLocal();
+
+      const tlxA = state.tlxRecords.find(r => r.design_condition === "A");
+      const tlxB = state.tlxRecords.find(r => r.design_condition === "B");
+
+      document.getElementById("complete-summary").innerHTML =
+        `Participant <strong>${state.participantId}</strong> (Passkey <strong>${state.passkey}</strong>) — ` +
+        `Completed <strong>${state.trialRecords.length}</strong> triage trials (` +
+        `Block 1 + Block 2 + Standalone S5) | ` +
+        `NASA-TLX Interface A: <strong>${tlxA ? tlxA.raw_tlx_mean : "—"}</strong> | ` +
+        `NASA-TLX Interface B: <strong>${tlxB ? tlxB.raw_tlx_mean : "—"}</strong>.`;
+
+      // Build Qualtrics Exit URL with pid, passkey, and NASA-TLX embedded parameters
+      const exitUrl = new URL(STUDY_MANIFEST.qualtrics_exit_url);
+      exitUrl.searchParams.set("pid", state.participantId);
+      exitUrl.searchParams.set("passkey", state.passkey);
+      if (tlxA) exitUrl.searchParams.set("tlx_A", tlxA.raw_tlx_mean);
+      if (tlxB) exitUrl.searchParams.set("tlx_B", tlxB.raw_tlx_mean);
+      document.getElementById("qualtrics-exit-link").href = exitUrl.toString();
+
+      document.getElementById("hdr-stage").textContent = "Complete";
+      showScreen("screen-complete");
+    }
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(`ore47244_${state.participantId}`, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function downloadTrialCSV() {
+      const tlxMap = {};
+      state.tlxRecords.forEach(r => { tlxMap[r.design_condition] = r; });
+
+      const headers = [
+        "participant_id", "passkey", "counterbalance_order", "analyst_tier", "experience_years",
+        "stage", "design_condition", "order_in_stage", "trial_id", "scenario", "cert_id", "date",
+        "ground_truth", "alert_type", "analyst_decision", "is_correct", "decision_time_ms",
+        "decision_time_sec", "confidence_rating", "notes",
+        "block_tlx_mental", "block_tlx_physical", "block_tlx_temporal",
+        "block_tlx_performance", "block_tlx_effort", "block_tlx_frustration", "block_raw_tlx_mean"
+      ];
+
+      const rows = state.trialRecords.map(r => {
+        // Attach block NASA-TLX only to primary crossover blocks (block1/block2); leave blank for standalone S5
+        const tlx = (r.stage === "block1" || r.stage === "block2") ? tlxMap[r.design_condition] : null;
+        return [
+          r.participant_id, r.passkey, r.counterbalance_order, r.analyst_tier, r.experience_years,
+          r.stage, r.design_condition, r.order_in_stage, r.trial_id, r.scenario, r.cert_id, r.date,
+          r.ground_truth, r.alert_type, r.analyst_decision, r.is_correct, r.decision_time_ms,
+          r.decision_time_sec, r.confidence_rating, `"${(r.notes || "").replace(/"/g, '""')}"`,
+          tlx ? tlx.tlx_mental : "",
+          tlx ? tlx.tlx_physical : "",
+          tlx ? tlx.tlx_temporal : "",
+          tlx ? tlx.tlx_performance : "",
+          tlx ? tlx.tlx_effort : "",
+          tlx ? tlx.tlx_frustration : "",
+          tlx ? tlx.raw_tlx_mean : ""
+        ].join(",");
+      });
+
+      const blob = new Blob([headers.join(",") + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.participantId}_pk${state.passkey}_triage_and_tlx.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadSessionJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.participantId}_pk${state.passkey}_full_session.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
