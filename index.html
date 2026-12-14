@@ -372,18 +372,44 @@
     }
     .check-list label { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
 
-    /* NASA-TLX Sliders */
+    /* Untouched NASA-TLX Slider Guard Styling */
     .slider-card {
       background: var(--surface-soft);
       border: 1px solid var(--border);
+      border-left: 4px solid #94a3b8;
       border-radius: 10px;
       padding: 10px 14px;
       margin-bottom: 10px;
+      transition: border-color 0.15s ease;
     }
-    .slider-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.88rem; }
+    .slider-card.rated {
+      border-left-color: #10b981;
+    }
+    .slider-card.unrated-warn {
+      border-color: #ef4444;
+      border-left-color: #ef4444;
+    }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.88rem; }
+    .tlx-readout {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .slider-card.rated .tlx-readout {
+      color: #059669;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    body.dark-theme .slider-card.rated .tlx-readout {
+      color: #6ee7b7;
+    }
     .slider-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
     .slider-bar { display: flex; align-items: center; gap: 10px; font-size: 0.76rem; color: var(--muted); }
-    .slider-bar input { flex: 1; accent-color: #4f46e5; }
+    .slider-bar input { flex: 1; accent-color: #4f46e5; cursor: pointer; }
+    .slider-bar input.untouched { opacity: 0.55; }
 
     /* Reference Overlay (Playbook, Anonymized Beeswarm/CM) */
     .overlay-backdrop {
@@ -603,7 +629,7 @@
           <div class="q-group">
             <label class="q-label" for="primaryCue">2. Which single indicator stood out most?</label>
             <p class="q-helper">
-              Playbook scenarios often list two main clues—pick the <strong>single strongest clue</strong> here (longest red bar or largest jump from zero), and check other active clues in Question 3.
+              Playbook scenarios often list two main clues—pick the <strong>single strongest clue</strong> here (longest <span class="c-red">red bar</span>, or an <span class="c-orange">orange bar</span> where <strong><code>base=0.0</code></strong>), and check other active clues in Question 3.
             </p>
             <select id="primaryCue">
               <option value="">-- Choose strongest indicator --</option>
@@ -686,50 +712,53 @@
       </div>
     </div>
 
-    <!-- SCREEN 3: POST-BLOCK NASA-TLX WORKLOAD CHECK -->
+    <!-- SCREEN 3: POST-BLOCK NASA-TLX WORKLOAD CHECK (ALL 6 SLIDERS MUST BE MOVED) -->
     <div id="screenTlx" class="screen">
       <div class="card">
         <span id="tlxBadge" class="design-tag a" style="display:inline-block;margin-bottom:8px;">Design A</span>
         <h2 id="tlxHeading">Block 1 Workload Check (NASA-TLX)</h2>
-        <p class="lead">Move each slider from 0 (Very Low) to 100 (Very High) to rate the block you just finished.</p>
+        <p class="lead">
+          Rate your workload from <strong>0 to 100</strong> for the block you just finished. <strong>You must click or slide all 6 bars</strong> before continuing.
+        </p>
 
-        <div class="slider-card">
-          <div class="slider-top"><span>1. Mental Demand</span><span id="vMental">50</span></div>
+        <div class="slider-card" id="cardMental">
+          <div class="slider-top"><span>1. Mental Demand</span><span id="vMental" class="tlx-readout">Move slider to rate</span></div>
           <div class="slider-sub">How mentally demanding was reviewing the alerts?</div>
-          <div class="slider-bar"><span>Low (0)</span><input type="range" id="sMental" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
+          <div class="slider-bar"><span>Very Low (0)</span><input type="range" id="sMental" class="untouched" min="0" max="100" step="5" value="50"><span>Very High (100)</span></div>
         </div>
 
-        <div class="slider-card">
-          <div class="slider-top"><span>2. Physical Demand</span><span id="vPhysical">20</span></div>
+        <div class="slider-card" id="cardPhysical">
+          <div class="slider-top"><span>2. Physical Demand</span><span id="vPhysical" class="tlx-readout">Move slider to rate</span></div>
           <div class="slider-sub">How physically demanding was using the interface?</div>
-          <div class="slider-bar"><span>Low (0)</span><input type="range" id="sPhysical" min="0" max="100" step="5" value="20"><span>High (100)</span></div>
+          <div class="slider-bar"><span>Very Low (0)</span><input type="range" id="sPhysical" class="untouched" min="0" max="100" step="5" value="50"><span>Very High (100)</span></div>
         </div>
 
-        <div class="slider-card">
-          <div class="slider-top"><span>3. Temporal Demand</span><span id="vTemporal">50</span></div>
+        <div class="slider-card" id="cardTemporal">
+          <div class="slider-top"><span>3. Temporal Demand</span><span id="vTemporal" class="tlx-readout">Move slider to rate</span></div>
           <div class="slider-sub">How hurried or rushed was the pace?</div>
-          <div class="slider-bar"><span>Low (0)</span><input type="range" id="sTemporal" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
+          <div class="slider-bar"><span>Very Low (0)</span><input type="range" id="sTemporal" class="untouched" min="0" max="100" step="5" value="50"><span>Very High (100)</span></div>
         </div>
 
-        <div class="slider-card">
-          <div class="slider-top"><span>4. Performance (Failure)</span><span id="vPerf">50</span></div>
-          <div class="slider-sub">How unsuccessful were you in accomplishing the task? (0 = Perfect, 100 = Failure)</div>
-          <div class="slider-bar"><span>Perfect (0)</span><input type="range" id="sPerf" min="0" max="100" step="5" value="50"><span>Failure (100)</span></div>
+        <div class="slider-card" id="cardPerf">
+          <div class="slider-top"><span>4. Performance (Success Level)</span><span id="vPerf" class="tlx-readout">Move slider to rate</span></div>
+          <div class="slider-sub">How successful were you in accomplishing the task? (0 = Perfect, 100 = Failure)</div>
+          <div class="slider-bar"><span>Perfect (0)</span><input type="range" id="sPerf" class="untouched" min="0" max="100" step="5" value="50"><span>Failure (100)</span></div>
         </div>
 
-        <div class="slider-card">
-          <div class="slider-top"><span>5. Effort</span><span id="vEffort">50</span></div>
-          <div class="slider-sub">How hard did you have to work?</div>
-          <div class="slider-bar"><span>Low (0)</span><input type="range" id="sEffort" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
+        <div class="slider-card" id="cardEffort">
+          <div class="slider-top"><span>5. Effort</span><span id="vEffort" class="tlx-readout">Move slider to rate</span></div>
+          <div class="slider-sub">How hard did you have to work to achieve your performance?</div>
+          <div class="slider-bar"><span>Very Low (0)</span><input type="range" id="sEffort" class="untouched" min="0" max="100" step="5" value="50"><span>Very High (100)</span></div>
         </div>
 
-        <div class="slider-card">
-          <div class="slider-top"><span>6. Frustration</span><span id="vFrust">50</span></div>
+        <div class="slider-card" id="cardFrust">
+          <div class="slider-top"><span>6. Frustration</span><span id="vFrust" class="tlx-readout">Move slider to rate</span></div>
           <div class="slider-sub">How insecure, discouraged, irritated, or stressed did you feel?</div>
-          <div class="slider-bar"><span>Low (0)</span><input type="range" id="sFrust" min="0" max="100" step="5" value="50"><span>High (100)</span></div>
+          <div class="slider-bar"><span>Very Low (0)</span><input type="range" id="sFrust" class="untouched" min="0" max="100" step="5" value="50"><span>Very High (100)</span></div>
         </div>
 
-        <button type="button" id="btnSaveTlx" class="btn-main">Continue →</button>
+        <div id="tlxError" class="error-msg">Please move all 6 workload sliders (highlighted in red) before continuing.</div>
+        <button type="button" id="btnSaveTlx" class="btn-main">Save Workload Ratings &amp; Continue →</button>
       </div>
     </div>
 
@@ -813,7 +842,7 @@
     </div>
   </div>
 
-  <!-- COLLAPSIBLE RESEARCH TEAM DROPDOWN -->
+  <!-- COLLAPSIBLE ARROW DROPDOWN FOR RESEARCH TEAM CONTACT INFO -->
   <div class="team-dropdown-bar">
     <details class="team-dropdown">
       <summary><span class="arrow">▶</span> Research Investigation &amp; Contact Desk</summary>
@@ -937,7 +966,6 @@
         document.getElementById(id).classList.remove('active');
       });
       document.getElementById(screenId).classList.add('active');
-      // Lock page scrolling during Alert Review so everything fits cleanly in one viewport
       document.body.classList.toggle('no-scroll-mode', screenId === 'screenAlert');
       window.scrollTo(0, 0);
     }
@@ -1107,7 +1135,7 @@
       const hint = document.getElementById('guideHint');
       hint.className = `hint-box ${isA ? '' : 'b'}`;
       hint.innerHTML = isA
-        ? '<strong>How to read this chart:</strong> <span class="c-red">Red bars</span> show unusually strong spikes far above this employee\'s normal daily routine; <span class="c-orange">Orange bars</span> show mild increases; <span class="c-blue">Blue bars</span> are normal or below average.'
+        ? '<strong>How to read this chart:</strong> <span class="c-red">Red bars</span> = major spike above normal. <span class="c-orange">Orange bars</span> = elevated—<strong>check <code>base=...</code> next to the bar</strong>: if <strong><code>base=0.0</code></strong>, treat it as a <strong>strong warning</strong> (not mild); if <code>base</code> is above zero, it is only a mild routine fluctuation. <span class="c-blue">Blue bars</span> = normal.'
         : '<strong>How to read this chart:</strong> Start from the bottom and follow the arrows upward. <span class="c-red">Red bars</span> push the alert toward <em>Threat</em>; <span class="c-blue">Blue bars</span> push the alert toward <em>Normal / Benign</em>.';
 
       document.getElementById('scoreSummary').innerHTML = `
@@ -1349,35 +1377,75 @@
       }
     });
 
-    // Post-Block NASA-TLX Sliders
-    [
-      ['sMental', 'vMental'], ['sPhysical', 'vPhysical'], ['sTemporal', 'vTemporal'],
-      ['sPerf', 'vPerf'], ['sEffort', 'vEffort'], ['sFrust', 'vFrust']
-    ].forEach(([sId, vId]) => {
-      document.getElementById(sId).addEventListener('input', function () {
-        document.getElementById(vId).textContent = this.value;
-      });
+    // Post-Block NASA-TLX Sliders (Requires Explicit Interaction on All 6 Sliders)
+    const TLX_ITEMS = [
+      { slider: 'sMental', readout: 'vMental', card: 'cardMental' },
+      { slider: 'sPhysical', readout: 'vPhysical', card: 'cardPhysical' },
+      { slider: 'sTemporal', readout: 'vTemporal', card: 'cardTemporal' },
+      { slider: 'sPerf', readout: 'vPerf', card: 'cardPerf' },
+      { slider: 'sEffort', readout: 'vEffort', card: 'cardEffort' },
+      { slider: 'sFrust', readout: 'vFrust', card: 'cardFrust' }
+    ];
+    const touchedTlxSliders = new Set();
+
+    function markTlxSliderTouched(item) {
+      const sliderEl = document.getElementById(item.slider);
+      const readoutEl = document.getElementById(item.readout);
+      const cardEl = document.getElementById(item.card);
+
+      touchedTlxSliders.add(item.slider);
+      sliderEl.classList.remove('untouched');
+      cardEl.classList.remove('unrated-warn');
+      cardEl.classList.add('rated');
+      readoutEl.textContent = `${sliderEl.value} / 100`;
+
+      if (touchedTlxSliders.size === TLX_ITEMS.length) {
+        document.getElementById('tlxError').style.display = 'none';
+      }
+    }
+
+    TLX_ITEMS.forEach(item => {
+      const el = document.getElementById(item.slider);
+      el.addEventListener('input', () => markTlxSliderTouched(item));
+      el.addEventListener('change', () => markTlxSliderTouched(item));
+      el.addEventListener('pointerdown', () => markTlxSliderTouched(item));
     });
 
     function openTlxScreen(blockNum, designCode) {
       pendingTlx = { blockNum, designCode };
+      touchedTlxSliders.clear();
+
       const isA = designCode === 'A';
       document.getElementById('navProgress').textContent = `${participantInfo.paddedId} • Block ${blockNum} Workload`;
-      document.getElementById('tlxHeading').textContent = `Block ${blockNum} Workload Check`;
+      document.getElementById('tlxHeading').textContent = `Block ${blockNum} Workload Check (NASA-TLX)`;
       const tag = document.getElementById('tlxBadge');
       tag.className = `design-tag ${isA ? 'a' : 'b'}`;
       tag.textContent = isA ? 'Design A — Baseline Comparison' : 'Design B — Feature Impact';
 
-      [['sMental', 'vMental', 50], ['sPhysical', 'vPhysical', 20], ['sTemporal', 'vTemporal', 50],
-       ['sPerf', 'vPerf', 50], ['sEffort', 'vEffort', 50], ['sFrust', 'vFrust', 50]].forEach(([s, v, def]) => {
-        document.getElementById(s).value = def;
-        document.getElementById(v).textContent = def;
+      TLX_ITEMS.forEach(item => {
+        const el = document.getElementById(item.slider);
+        el.value = 50;
+        el.classList.add('untouched');
+        document.getElementById(item.readout).textContent = 'Move slider to rate';
+        const card = document.getElementById(item.card);
+        card.classList.remove('rated', 'unrated-warn');
       });
+      document.getElementById('tlxError').style.display = 'none';
 
       showOnly('screenTlx');
     }
 
     document.getElementById('btnSaveTlx').addEventListener('click', () => {
+      if (touchedTlxSliders.size < TLX_ITEMS.length) {
+        TLX_ITEMS.forEach(item => {
+          if (!touchedTlxSliders.has(item.slider)) {
+            document.getElementById(item.card).classList.add('unrated-warn');
+          }
+        });
+        document.getElementById('tlxError').style.display = 'block';
+        return;
+      }
+
       const { blockNum, designCode } = pendingTlx;
       const m = Number(document.getElementById('sMental').value);
       const p = Number(document.getElementById('sPhysical').value);
